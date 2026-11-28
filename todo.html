@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#0c0e08" />
     <title>The Steward's Ledger</title>
     <link rel="stylesheet" href="css/todo_style.css" />
+    <link rel="stylesheet" href="css/todo-desk.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -115,6 +116,9 @@
              THE GREAT HALL — continuous cosmos view
              ============================================================ -->
         <main class="cosmos" id="cosmos">
+
+            <!-- ---------- THE COUNTING BOARD — live isometric figure of the day (built by tools/ledger-desk/build.mjs) ---------- -->
+            <section class="desk-figure iso" id="ledger-desk" aria-label="The day at a glance"></section>
 
             <!-- ---------- OATH STRIP — three standing pledges ---------- -->
             <section class="inspiration-strip" aria-label="Daily oaths">
@@ -266,5 +270,6 @@
         </div>
     </div>
     <script src="js/todo.js"></script>
+    <script src="js/todo-desk.js"></script>
 </body>
 </html>
