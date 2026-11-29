@@ -270,11 +270,13 @@
           <p class="card__desc">Generated DDL for PostgreSQL functions dropped <code>REVOKE ... FROM PUBLIC</code>, so running it recreated a locked-down function open to everyone.</p>
           <ul class="card__bullets">
             <li>DDL now emits the REVOKE the way pg_dump does, and GRANT on aggregate and window functions uses <code>ON FUNCTION</code> instead of syntax PostgreSQL rejects. Checked on PostgreSQL 18.6</li>
+            <li><strong>Follow-up:</strong> functions with an empty ACL (<code>{}</code>) now revoke from PUBLIC and the owner as pg_dump does, and quoted role names that contain <code>=</code> or <code>/</code> parse correctly</li>
           </ul>
           <div class="card__stack">Java, PostgreSQL, JUnit</div>
           <div class="card__footer">
             <a href="https://github.com/dbeaver/dbeaver/pull/42502" class="card__link card__link--primary" target="_blank" rel="noopener">DBeaver #42502 →</a>
-            <span class="card__badge">Merged · October 2026</span>
+            <a href="https://github.com/dbeaver/dbeaver/pull/42839" class="card__link" target="_blank" rel="noopener">#42839 →</a>
+            <span class="card__badge">2 Merged · October–November 2026</span>
           </div>
         </article>
 
@@ -283,11 +285,14 @@
           <p class="card__desc">A converted zip always downloaded as <code>converted_docs.zip</code>.</p>
           <ul class="card__bullets">
             <li>Added an optional <code>filename</code> field to <code>ZipArchiveResult</code>, so a converted zip can carry a real download name. Older results still validate</li>
+            <li><strong>docling-jobkit and docling-serve:</strong> single-document zip results are now named after the source file, and docling-serve uses that name for zip downloads</li>
           </ul>
           <div class="card__stack">Python, Pydantic, FastAPI</div>
           <div class="card__footer">
             <a href="https://github.com/docling-project/docling/pull/4996" class="card__link card__link--primary" target="_blank" rel="noopener">Docling #4996 →</a>
-            <span class="card__badge">Merged · October 2026</span>
+            <a href="https://github.com/docling-project/docling-jobkit/pull/283" class="card__link" target="_blank" rel="noopener">jobkit #283 →</a>
+            <a href="https://github.com/docling-project/docling-serve/pull/732" class="card__link" target="_blank" rel="noopener">serve #732 →</a>
+            <span class="card__badge">3 Merged · October–November 2026</span>
           </div>
         </article>
 
