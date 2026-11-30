@@ -302,5 +302,774 @@
       "Mule Maven plugin: builds the deployable JAR (mvn clean package) and can deploy it to CloudHub.",
       "A missing or unreachable dependency fails the build; check the pom and repository credentials first."
     ]
+  },
+  {
+    "id": "database-connector-n1",
+    "syllabusItem": "Database Connector",
+    "domain": "conn",
+    "points": [
+      "Select Payload: The Database Select operation always returns an array of record objects, even when exactly one row or zero rows match.",
+      "Input Parameters: Prevent SQL injection by using named parameters prefixed with colons like :dept in the SQL statement and binding them as an object in the inputParameters field.",
+      "Insert and Update: Database Insert, Update, and Delete operations return statement results such as affectedRows rather than database rows.",
+      "Target Variable: Setting target to store the database result in a flow variable keeps the existing message payload and attributes completely intact.",
+      "On Table Row: The On Table Row listener polls a database table and dispatches one record at a time as a separate Mule message.",
+      "Watermark Persistence: Manual watermarking in database polling flows requires saving the latest processed ID or timestamp in an Object Store across application restarts.",
+      "Bulk Operations: Bulk Insert and Bulk Update take an array of record parameters and execute the query as a batch on the database server."
+    ],
+    "principles": [
+      "Never embed DataWeave concatenation directly inside the SQL query string; always use colon-prefixed parameter placeholders and inputParameters.",
+      "Select always outputs an array; to read a specific field from a single-row result, navigate into the first element using payload[ 0 ].field."
+    ],
+    "recall": [
+      {
+        "q": "What data structure is returned as the event payload by a Database Select operation that matches exactly one row?",
+        "a": "An array containing one record object."
+      },
+      {
+        "q": "How do you protect a Database Select query against SQL injection when filtering by a query parameter?",
+        "a": "Use colon-prefixed named parameters in the SQL text combined with the inputParameters attribute map."
+      },
+      {
+        "q": "What happens to the message payload when a Database operation sets target='dbResult'?",
+        "a": "The message payload remains unchanged, and the query results are stored in vars.dbResult."
+      }
+    ]
+  },
+  {
+    "id": "file-ftp-and-sftp-connectors-n1",
+    "syllabusItem": "File, FTP & SFTP Connectors",
+    "domain": "conn",
+    "points": [
+      "File Listener Trigger: The On New or Updated File listener polls a directory on a fixed frequency or cron schedule to initiate a flow execution.",
+      "File Attributes: File metadata including fileName, path, size, and timestamps are placed into message attributes, while file contents form the payload.",
+      "Post-Processing Actions: Post-processing actions on the file listener (Auto Delete or Move to Directory) prevent the same file from being reprocessed on subsequent polls.",
+      "File Write Payload: The File Write operation writes content to disk without altering the event payload or attributes in the active flow.",
+      "MIME Type Directive: File Write writes the raw event payload directly; setting output application/json in a preceding Transform Message writes JSON text even if the file extension is .csv.",
+      "Watermarking Mode: Setting watermarking on a file listener uses file modification timestamps to ensure only new or modified files trigger the flow.",
+      "Read Operation: The File Read operation loads a file on demand into the message payload and populates file metadata into attributes."
+    ],
+    "principles": [
+      "A File Listener without Auto Delete, Move to Directory, or watermarking will continuously trigger on the same file on every polling interval.",
+      "Modifying the payload in memory after reading a file does not alter the physical file on disk unless an explicit File Write operation executes."
+    ],
+    "recall": [
+      {
+        "q": "What happens to the in-flight Mule payload immediately after a File Write operation completes?",
+        "a": "The payload remains completely unchanged."
+      },
+      {
+        "q": "Where does the File On New or Updated File listener store the name of the polled file?",
+        "a": "In attributes.fileName."
+      },
+      {
+        "q": "Which post-processing options prevent a file listener from repeatedly processing the same file?",
+        "a": "Auto Delete, Move to Directory, or enabling Watermark mode."
+      }
+    ]
+  },
+  {
+    "id": "http-request-connector-n1",
+    "syllabusItem": "HTTP Request Connector",
+    "domain": "conn",
+    "points": [
+      "Response Replacement: An outbound HTTP Request operation replaces the entire event message (payload and attributes) with the HTTP response body and response headers.",
+      "Variable Preservation: Flow variables present before the HTTP Request remain accessible in the flow after the request completes.",
+      "Default Status Codes: By default, the HTTP Request response validator considers status codes 200 through 299 as successes and throws HTTP errors for any other status.",
+      "Widening Success Codes: To handle status codes like 404 without raising an error, configure the response validator success status codes to a wider range such as 200..499.",
+      "Target Attribute: Configuring target on an HTTP Request saves the response body to a variable and preserves the pre-existing payload and attributes.",
+      "Response Attributes: After an HTTP Request, attributes contain HTTP response metadata including statusCode, reasonPhrase, and response headers.",
+      "Header Forwarding: Flow variables and listener query parameters are not forwarded across an outbound HTTP Request unless explicitly mapped in the request configuration."
+    ],
+    "principles": [
+      "Calling a remote service via HTTP Request discards all inbound listener query parameters and headers from message attributes; preserve required data in flow variables first.",
+      "An unmapped 4xx or 5xx response from an HTTP Request raises an HTTP error type that immediately halts normal flow execution and triggers error handling."
+    ],
+    "recall": [
+      {
+        "q": "What happens to attributes.queryParams when an outbound HTTP Request executes in the middle of a flow?",
+        "a": "They are lost because the HTTP response replaces the entire message attributes."
+      },
+      {
+        "q": "How can a flow inspect a 404 response body without the HTTP Request throwing an HTTP:NOT_FOUND error?",
+        "a": "By configuring the response validator success status codes to include 404, such as 200..499."
+      },
+      {
+        "q": "Which part of the Mule event survives across an outbound HTTP Request call unmodified?",
+        "a": "Flow variables (vars)."
+      }
+    ]
+  },
+  {
+    "id": "web-service-consumer-soap-n1",
+    "syllabusItem": "Web Service Consumer (SOAP)",
+    "domain": "conn",
+    "points": [
+      "WSDL Configuration: The Web Service Consumer global configuration requires the WSDL location, the service name, and the port name to define available operations.",
+      "Consume Operation: The Consume operation executes a specific SOAP operation defined in the imported WSDL file.",
+      "XML Body Preparation: The Consume operation requires an XML SOAP body payload structured to match the operation schema before invocation.",
+      "Bad Request Error: Passing an empty payload or missing required SOAP parameters to Consume raises a WSC:BAD_REQUEST error.",
+      "XML Output: The Consume operation replaces the event payload with the XML SOAP response envelope.",
+      "SOAP Headers: Custom SOAP headers are supplied using the Headers section of the Consume operation rather than standard HTTP headers.",
+      "Error Types: Common connector errors include WSC:SOAP_FAULT, WSC:BAD_REQUEST, WSC:CANNOT_DISPATCH, and WSC:CONNECTIVITY."
+    ],
+    "principles": [
+      "The Web Service Consumer expects XML; sending a JSON payload or empty body into the Consume operation causes a WSC:BAD_REQUEST error.",
+      "Consume operation metadata is derived strictly from the WSDL specified in the connector configuration."
+    ],
+    "recall": [
+      {
+        "q": "What three configuration properties are required by the Web Service Consumer global element?",
+        "a": "The WSDL location, the service name, and the port name."
+      },
+      {
+        "q": "What error is raised if the flow passes an empty payload to a Web Service Consumer operation that expects parameters?",
+        "a": "WSC:BAD_REQUEST."
+      },
+      {
+        "q": "What format must the input payload have before calling the Web Service Consumer Consume operation?",
+        "a": "An XML structure matching the target SOAP operation request body."
+      }
+    ]
+  },
+  {
+    "id": "jms-and-salesforce-connectors-n1",
+    "syllabusItem": "JMS & Salesforce Connectors",
+    "domain": "conn",
+    "points": [
+      "JMS Publish: The JMS Publish operation sends a message asynchronously to a queue or topic and continues flow execution without waiting for a reply.",
+      "JMS Publish Consume: The JMS Publish-Consume operation sends a message and blocks synchronously waiting for a response message on the temporary or configured reply queue.",
+      "JMS Listener: The JMS Listener source consumes messages from a queue or topic to trigger a new flow execution.",
+      "Salesforce Query: The Salesforce Query operation runs SOQL statements and always returns an array of record objects.",
+      "Salesforce Create: The Salesforce Create operation inserts records and returns an array of SaveResult objects containing success flags, generated IDs, and errors.",
+      "SOQL Parameterization: Salesforce queries prevent injection by using colon-prefixed parameter placeholders bound in the parameters configuration.",
+      "Salesforce Replay Channel: Streaming channels and replay channel listeners capture real-time change data capture and platform events from Salesforce."
+    ],
+    "principles": [
+      "JMS Publish is fire-and-forget and leaves the current payload intact, whereas JMS Publish-Consume replaces the payload with the received consumer response.",
+      "Salesforce Query returns a collection of record objects; individual fields must be extracted from array elements."
+    ],
+    "recall": [
+      {
+        "q": "What is the difference between JMS Publish and JMS Publish-Consume regarding the calling flow payload?",
+        "a": "JMS Publish leaves the current payload intact, whereas JMS Publish-Consume replaces the payload with the response message."
+      },
+      {
+        "q": "What data type is returned by the Salesforce Connector Query operation?",
+        "a": "An array (collection) of record objects."
+      },
+      {
+        "q": "What object structure does the Salesforce Create operation return to report insertion outcomes?",
+        "a": "An array of SaveResult objects containing success status and generated IDs."
+      }
+    ]
+  },
+  {
+    "id": "scheduler-fixed-frequency-and-cron-n1",
+    "syllabusItem": "Scheduler: Fixed Frequency & Cron",
+    "domain": "conn",
+    "points": [
+      "Trigger Behavior: The Scheduler component acts as an event source, triggering flows at predetermined time intervals.",
+      "Fixed Frequency: Fixed frequency schedules define a regular interval using time units (such as seconds, minutes, or hours) and an optional start delay.",
+      "Cron Strategy: The Cron scheduling strategy evaluates a 6-field standard cron expression to trigger executions on specific dates, times, or days of the week.",
+      "Default Frequency: If no frequency values are configured on a fixed-frequency scheduler, the default polling interval is 1000 milliseconds.",
+      "Cluster Execution: In a multi-node Mule cluster, a Scheduler component executes only on the designated primary node to prevent duplicate runs.",
+      "Payload State: When a flow is initiated by a Scheduler, the starting payload of the Mule event is null.",
+      "Time Zone Support: Cron schedules support specifying a time zone attribute to evaluate execution schedules according to a specific geographic region."
+    ],
+    "principles": [
+      "A flow triggered by a Scheduler starts with a null payload; downstream processors must generate or retrieve data before applying transformations.",
+      "Schedulers run exclusively on the primary node in clustered deployments; worker nodes do not fire duplicate triggers."
+    ],
+    "recall": [
+      {
+        "q": "What is the initial payload of a Mule event when triggered by a Scheduler?",
+        "a": "The payload is null."
+      },
+      {
+        "q": "How does a Scheduler behave when deployed to a multi-node Mule cluster?",
+        "a": "It fires only on the primary node."
+      },
+      {
+        "q": "What is the default interval for a fixed-frequency Scheduler if no attributes are explicitly specified?",
+        "a": "1000 milliseconds."
+      }
+    ]
+  },
+  {
+    "id": "choice-router-n1",
+    "syllabusItem": "Choice Router",
+    "domain": "route",
+    "points": [
+      "First Match Wins: The Choice router evaluates route when expressions sequentially top to bottom and directs the event down the first route whose expression evaluates to true.",
+      "Exclusive Execution: Only one route inside a Choice router is ever executed per event.",
+      "Default Route: If none of the when conditions evaluate to true, the event is routed to the optional otherwise (default) route.",
+      "Boolean Evaluation: Each when expression must be a valid DataWeave expression that evaluates strictly to a boolean true or false value.",
+      "Missing Default Error: If no when condition evaluates to true and no default route is configured, a MULE:ROUTING error is thrown.",
+      "Payload Modification: Processors executed inside the chosen route modify the Mule event payload, attributes, and variables for downstream flow components.",
+      "Equality Syntax: Comparisons inside when conditions must use the double equals operator (==) rather than single assignment (=)."
+    ],
+    "principles": [
+      "Condition order is critical in a Choice router because evaluation stops immediately at the first matching route, even if subsequent conditions are also true.",
+      "Every condition in a Choice router must evaluate strictly to a boolean value; non-boolean values cause routing evaluation errors."
+    ],
+    "recall": [
+      {
+        "q": "How many routes execute inside a Choice router when multiple when expressions evaluate to true?",
+        "a": "Only one route; specifically the first matching route from the top."
+      },
+      {
+        "q": "What happens if no when condition in a Choice router evaluates to true and no default route is defined?",
+        "a": "A MULE:ROUTING error is raised."
+      },
+      {
+        "q": "What operator must be used in a Choice router when condition to compare equality between values?",
+        "a": "The double equals operator (==)."
+      }
+    ]
+  },
+  {
+    "id": "scatter-gather-n1",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "points": [
+      "Concurrent Execution: The Scatter-Gather router clones the incoming Mule event and sends a copy to every configured route for parallel execution.",
+      "Result Aggregation: Scatter-Gather collects responses from all routes into an aggregated composite object keyed by route index strings ('0', '1', '2').",
+      "Event Message Encapsulation: Each route entry in the aggregated object contains the full Mule message (both payload and attributes) from that route.",
+      "Composite Error: If any route fails with an error, Scatter-Gather halts and raises a MULE:COMPOSITE_ROUTING error.",
+      "Partial Results Retention: The thrown MULE:COMPOSITE_ROUTING error contains references to both failed route exceptions and successful route messages.",
+      "Variable Propagation: Every route starts with the same variables. A variable changed in only one route keeps that route's value; if several routes set the same variable, after aggregation it becomes a list of all their values.",
+      "Flattening Results: To combine route payloads into a single collection, use a DataWeave expression such as payload pluck $.payload."
+    ],
+    "principles": [
+      "Scatter-Gather routes execute concurrently in parallel across threads, not sequentially.",
+      "A failure in even a single Scatter-Gather route causes the entire router to throw MULE:COMPOSITE_ROUTING, regardless of whether other routes succeeded."
+    ],
+    "recall": [
+      {
+        "q": "How do routes inside a Scatter-Gather router execute?",
+        "a": "In parallel across separate threads at the same time."
+      },
+      {
+        "q": "What data structure does a successful Scatter-Gather router return as the event payload?",
+        "a": "An object keyed by route index strings ('0', '1', etc.), where each value is an object containing the message payload and attributes."
+      },
+      {
+        "q": "What error is raised if one route in a Scatter-Gather fails while all other routes succeed?",
+        "a": "MULE:COMPOSITE_ROUTING."
+      }
+    ]
+  },
+  {
+    "id": "first-successful-and-until-successful-n1",
+    "syllabusItem": "First Successful & Until Successful",
+    "domain": "route",
+    "points": [
+      "First Successful Execution: The First Successful router evaluates routes sequentially in order until one route executes without throwing an error.",
+      "First Successful Halt: As soon as a route succeeds, the router stops evaluating subsequent routes and returns that successful route's result.",
+      "First Successful Error: If all configured routes fail, the First Successful router throws a MULE:COMPOSITE_ROUTING error.",
+      "Until Successful Retries: Until Successful retries its inner processors when an error occurs, defaulting to maxRetries of 5 with 60000 milliseconds between attempts.",
+      "Retry Exhaustion: When all retry attempts fail in Until Successful, it halts and raises a MULE:RETRY_EXHAUSTED error.",
+      "Synchronous Attempt Execution: Each retry in Until Successful executes synchronously within the active thread, pausing the specified duration between attempts.",
+      "Total Attempts Count: The total execution attempts in Until Successful equals the initial try plus maxRetries."
+    ],
+    "principles": [
+      "First Successful routes run sequentially until one succeeds, unlike Scatter-Gather which runs all routes concurrently.",
+      "Until Successful only catches and retries errors; it will not retry if the inner processor completes successfully without an error."
+    ],
+    "recall": [
+      {
+        "q": "How does the First Successful router process its configured routes?",
+        "a": "Sequentially in order until one route succeeds."
+      },
+      {
+        "q": "What error is raised if Until Successful fails all retry attempts?",
+        "a": "MULE:RETRY_EXHAUSTED."
+      },
+      {
+        "q": "What error is raised if all routes in a First Successful router fail?",
+        "a": "MULE:COMPOSITE_ROUTING."
+      }
+    ]
+  },
+  {
+    "id": "validation-module-n1",
+    "syllabusItem": "Validation Module",
+    "domain": "route",
+    "points": [
+      "Validator Failure: When a Validation module component check fails, it throws a specific VALIDATION:* error rather than returning false.",
+      "Custom Error Message: The message attribute of a validation component overrides the default error description in the resulting Mule error.",
+      "Is Not Null: The Is Not Null validator raises a VALIDATION:NULL error when the evaluated expression is null.",
+      "Is Email: The Is Email validator checks whether the input string matches email formatting, throwing VALIDATION:INVALID_EMAIL if invalid.",
+      "Is Number: The Is Number validator checks whether the input matches a specified numberType, throwing VALIDATION:INVALID_NUMBER on failure.",
+      "Flow Interruption: A validation failure immediately stops normal flow processing and directs the event into the active error handler.",
+      "Boolean Distinction: To obtain a boolean true or false value without raising an error, use DataWeave core functions rather than Validation module components."
+    ],
+    "principles": [
+      "Validation components do not alter the payload or return a boolean; they throw an exception that routes directly to error handling on failure.",
+      "Always use flow error handling or Try scopes to catch VALIDATION:* errors if the flow needs to recover gracefully."
+    ],
+    "recall": [
+      {
+        "q": "What happens when a Validation module component's check evaluates to false?",
+        "a": "It raises a VALIDATION:* error and halts normal flow execution."
+      },
+      {
+        "q": "What error is raised when the Is Not Null validator encounters a null payload?",
+        "a": "VALIDATION:NULL."
+      },
+      {
+        "q": "How can you return a boolean check without raising an error in Mule 4?",
+        "a": "Use DataWeave expressions and functions rather than Validation module components."
+      }
+    ]
+  },
+  {
+    "id": "dataweave-syntax-header-body-variables-and-functions-n1",
+    "syllabusItem": "DataWeave Syntax: Header, Body, Variables & Functions",
+    "domain": "dw",
+    "points": [
+      "Script Delimiter: DataWeave scripts separate the header directive section from the output expression body using three dashes ---.",
+      "Function Definition: Custom functions are declared in the header using the fun keyword followed by name, parameters, and an equals sign.",
+      "Header Variables: Global script variables are declared in the header using the var keyword and are accessible throughout the script body.",
+      "Inline Variables: Local scoped variables can be declared inside the body using do blocks with local var declarations.",
+      "Conditional Expressions: If-else constructs in DataWeave are expressions that evaluate to a value: if (condition) val1 else val2.",
+      "DataWeave Version Directive: Standard scripts begin with the directive %dw 2.0 declaring the DataWeave language version.",
+      "Output Directive: The output MIME directive specifies the generated format, such as output application/json or output application/xml."
+    ],
+    "principles": [
+      "DataWeave functions are declared with fun and equals =, not with the function keyword or arrow syntax.",
+      "If-else constructs are expressions that always evaluate to a result; an else branch is mandatory."
+    ],
+    "recall": [
+      {
+        "q": "What separates the header from the body in a DataWeave 2.0 script?",
+        "a": "Three dashes (---)."
+      },
+      {
+        "q": "Which keyword is used to declare a custom function in the DataWeave header?",
+        "a": "fun."
+      },
+      {
+        "q": "Is an else branch mandatory in DataWeave if-else expressions?",
+        "a": "Yes, because if-else is an expression that must always return a value."
+      }
+    ]
+  },
+  {
+    "id": "dataweave-selectors-n1",
+    "syllabusItem": "DataWeave Selectors",
+    "domain": "dw",
+    "points": [
+      "Single-Value Selector: The single-value selector payload.field extracts the value of the first matching key or null if absent.",
+      "Multi-Value Selector: The multi-value selector payload.*field returns an array containing values of all matching keys at that level.",
+      "Descendants Selector: The descendants selector payload..field searches all nested levels and returns an array of all matching values.",
+      "XML Attribute Selector: The attribute selector payload.user.@id retrieves the value of the specified XML attribute.",
+      "Key-Value Pair Selector: The selector payload.&field retrieves the complete key-value pair object rather than just the value.",
+      "Array Indexing: Accessing array elements uses bracket indexing such as payload[ 0 ] or payload[ -1 ] for the last element.",
+      "Index Range Selector: Slicing an array uses range syntax payload[ 0 to 2 ] or payload[ -1 to 0 ] to reverse an array."
+    ],
+    "principles": [
+      "payload.field returns only the first match or null, whereas payload.*field always returns an array of all matching keys.",
+      "The descendants selector .. traverses all nested child structures regardless of depth."
+    ],
+    "recall": [
+      {
+        "q": "Which selector returns all occurrences of a field at any nested hierarchy level?",
+        "a": "The descendants selector (..)."
+      },
+      {
+        "q": "What does payload.*field return when multiple matching keys exist?",
+        "a": "An array containing all matching values."
+      },
+      {
+        "q": "How do you select the last element of an array in DataWeave?",
+        "a": "payload[ -1 ]."
+      }
+    ]
+  },
+  {
+    "id": "dataweave-core-functions-n1",
+    "syllabusItem": "DataWeave Core Functions",
+    "domain": "dw",
+    "points": [
+      "Map Function: The map function iterates over an array and returns a new array, exposing $ as the item and $$ as the index.",
+      "MapObject Function: The mapObject function iterates over an object, exposing $ as the value, $$ as the key, and $$$ as the index.",
+      "Pluck Function: The pluck function transforms an object into an array by extracting values, keys, or indices from key-value pairs.",
+      "Filter Function: The filter function evaluates elements in an array against a boolean expression and returns an array of matches.",
+      "FilterObject Function: The filterObject function filters key-value pairs in an object and returns a filtered object.",
+      "Reduce Function: The reduce function collapses an array into a single value, exposing $ as item and $$ as accumulator.",
+      "GroupBy Function: The groupBy function groups array items into an object whose keys are grouping results and values are arrays.",
+      "DistinctBy Function: The distinctBy function returns an array with duplicate elements removed based on a criteria expression."
+    ],
+    "principles": [
+      "map, filter, and reduce operate strictly on arrays; mapObject and filterObject operate strictly on objects.",
+      "pluck converts an object into an array; groupBy converts an array into an object."
+    ],
+    "recall": [
+      {
+        "q": "What data type does the DataWeave map function always return?",
+        "a": "An array."
+      },
+      {
+        "q": "In a pluck lambda, what do $, $$, and $$$ represent?",
+        "a": "$ is value, $$ is key, and $$$ is index."
+      },
+      {
+        "q": "What data type is returned by the groupBy function?",
+        "a": "An object whose keys represent grouping criteria."
+      }
+    ]
+  },
+  {
+    "id": "dataweave-types-coercion-and-formatting-n1",
+    "syllabusItem": "DataWeave Types, Coercion & Formatting",
+    "domain": "dw",
+    "points": [
+      "As Operator: Type coercion uses the as operator, such as '123' as Number to convert string values to numeric types.",
+      "Date Formatting: Dates can be coerced to formatted strings using as String with pattern schemas like { format: 'yyyy-MM-dd' }.",
+      "Number Formatting: Numbers can be formatted with commas and decimal places using patterns like as String { format: '#,##0.00' }.",
+      "Default Fallback: The default operator provides a fallback value when the left-hand expression is null or empty.",
+      "Type Checking: The is operator tests an expression against a type, returning true if matching (e.g. payload is Array).",
+      "TypeOf Function: The typeOf() function returns a string representing the underlying data type of the supplied value.",
+      "Boolean Coercion: The expression 'true' as Boolean converts string representations directly to boolean values."
+    ],
+    "principles": [
+      "Formatting parameters are enclosed in curly braces immediately following the target type in an as expression.",
+      "The default operator only triggers when the preceding expression evaluates to null or does not exist."
+    ],
+    "recall": [
+      {
+        "q": "What operator is used to cast or convert data types in DataWeave?",
+        "a": "The as operator."
+      },
+      {
+        "q": "How do you format a Number with two forced decimal places in DataWeave?",
+        "a": "num as String { format: '.00' }."
+      },
+      {
+        "q": "What does payload.value default 'empty' return if payload.value is null?",
+        "a": "'empty'."
+      }
+    ]
+  },
+  {
+    "id": "dataweave-modules-dwl-files-and-lookup-n1",
+    "syllabusItem": "DataWeave Modules, .dwl Files & lookup()",
+    "domain": "dw",
+    "points": [
+      "Module Import: Custom modules located under src/main/resources are imported using namespace double-colons: import modules::MyModule.",
+      "Function Invocation: Functions imported from whole modules are invoked with prefix syntax: MyModule::myFunction(payload).",
+      "Wildcard Import: Importing all functions directly uses wildcard syntax: import * from modules::MyModule.",
+      "Lookup Function: The lookup() function calls a Mule flow by name, passing an input payload and returning the flow execution result.",
+      "Flow Restriction: The lookup() function only works on regular flows (with or without sources); it cannot call subflows.",
+      "Dwl File Extension: DataWeave reusable mapping files and libraries are stored with the .dwl file extension in project resources.",
+      "Module Scoping: Declarations inside imported modules can be private or public, controlling visibility across the Mule project."
+    ],
+    "principles": [
+      "DataWeave modules must use double-colon notation (::) in import paths, not standard Java dot notation (.).",
+      "The lookup() function cannot invoke subflows; attempting to call a subflow with lookup() throws an exception."
+    ],
+    "recall": [
+      {
+        "q": "Can the DataWeave lookup() function invoke a subflow?",
+        "a": "No, lookup() only works with flows and throws an error if given a subflow."
+      },
+      {
+        "q": "What syntax is used to import a DataWeave module located at src/main/resources/utils/Helper.dwl?",
+        "a": "import utils::Helper."
+      },
+      {
+        "q": "Where in a Studio project should custom .dwl module files be located?",
+        "a": "Under src/main/resources."
+      }
+    ]
+  },
+  {
+    "id": "dataweave-output-formats-json-xml-csv-java-n1",
+    "syllabusItem": "DataWeave Output Formats: JSON, XML, CSV, Java",
+    "domain": "dw",
+    "points": [
+      "Single Root Requirement: XML output requires exactly one top-level root element; generating multiple root keys throws an error.",
+      "XML Attribute Syntax: XML attributes are defined using @(key: value) placed immediately after the element tag name.",
+      "CSV Header Generation: Generating CSV output from an array of objects automatically uses object keys as the header row by default.",
+      "CSV Collection Requirement: CSV generation requires an array of objects; passing an individual object throws an error unless wrapped.",
+      "Java Output: Setting output application/java outputs Java objects (such as Map, ArrayList, or POJOs) directly into memory.",
+      "MIME Type Directive: The output directive in the DataWeave header determines the serialization format of the resulting payload.",
+      "Streaming Reader Properties: Output directives accept configuration parameters such as output application/csv header=false to suppress headers."
+    ],
+    "principles": [
+      "XML documents must have exactly one root element; objects with multiple keys cannot be serialized to XML without an enclosing root tag.",
+      "CSV output expects an array of objects; passing a single object directly causes a transformation failure."
+    ],
+    "recall": [
+      {
+        "q": "What structural rule is strictly enforced when generating XML output in DataWeave?",
+        "a": "The output must have exactly one root element."
+      },
+      {
+        "q": "How are XML tag attributes defined in a DataWeave output expression?",
+        "a": "Using @(attrName: attrValue) following the tag name."
+      },
+      {
+        "q": "What input structure is required by DataWeave to generate CSV output?",
+        "a": "An array (collection) of objects."
+      }
+    ]
+  },
+  {
+    "id": "for-each-and-parallel-for-each-n1",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "points": [
+      "Payload Restoration: When the For Each scope finishes executing, the payload is automatically restored to the original collection that entered the scope.",
+      "Variable Accumulation: Variables created or updated inside the For Each scope persist across iterations and remain in the event after the scope completes.",
+      "Sequential Iteration: By default, For Each processes elements sequentially one by one in the order of the incoming collection.",
+      "Batch Size Partitioning: Configuring batchSize splits the input collection into sub-arrays of the specified size for each iteration.",
+      "Counter Variable: For Each provides a built-in counter variable vars.counter that starts at 1 and increments on each iteration.",
+      "Root Message Variable: The original event entering the scope is preserved in vars.rootMessage.",
+      "Parallel For Each Concurrency: Parallel For Each processes items concurrently across separate threads and aggregates results into a collection."
+    ],
+    "principles": [
+      "Setting the payload inside For Each does not modify the payload outside the scope; variables must be used to collect or aggregate data across iterations.",
+      "Unlike Batch Job, For Each is synchronous and blocks the flow until all records finish processing."
+    ],
+    "recall": [
+      {
+        "q": "What happens to the message payload when a For Each scope finishes?",
+        "a": "It is restored to the original collection that entered the scope."
+      },
+      {
+        "q": "Do variables modified inside a For Each scope persist after the scope ends?",
+        "a": "Yes, variables persist and retain their updated values."
+      },
+      {
+        "q": "What is the initial value of vars.counter in a For Each scope?",
+        "a": "1."
+      }
+    ]
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-n1",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "points": [
+      "Three Phases: A Batch Job consists of three phases executed in order: Load and Dispatch, Process (batch steps), and On Complete.",
+      "Asynchronous Execution: The Batch Job scope initiates an asynchronous job instance and returns control to the parent flow immediately.",
+      "Default Failure Policy: By default maxFailedRecords is 0, meaning the batch job halts record processing on the very first failure.",
+      "Accept Policy Options: Batch steps filter records using acceptPolicy set to NO_FAILURES (default), ONLY_FAILURES, or ALL.",
+      "Batch Aggregator Scope: A Batch Aggregator within a batch step groups records into an array of a specified size for bulk operations.",
+      "On Complete Summary: The On Complete phase does not receive individual record payloads; it receives only a BatchJobResult summary object.",
+      "Step Accept Expression: A batch step can evaluate a boolean acceptExpression to conditionally filter which records enter that step."
+    ],
+    "principles": [
+      "Downstream processors after a Batch Job run immediately without waiting for the batch job to complete.",
+      "The On Complete phase only has access to job statistics and execution metrics, never the actual record data."
+    ],
+    "recall": [
+      {
+        "q": "What is received as the payload in a Batch Job On Complete phase?",
+        "a": "A BatchJobResult summary object containing job metrics and counts."
+      },
+      {
+        "q": "What is the default acceptPolicy of a Batch Step?",
+        "a": "NO_FAILURES."
+      },
+      {
+        "q": "Does the calling flow wait for a Batch Job to finish processing records before continuing?",
+        "a": "No, it continues immediately because Batch Job runs asynchronously."
+      }
+    ]
+  },
+  {
+    "id": "watermarks-and-object-store-n1",
+    "syllabusItem": "Watermarks & Object Store",
+    "domain": "records",
+    "points": [
+      "Persistent Storage: A persistent Object Store writes key-value pairs to disk or Object Store v2, allowing data to survive application restarts.",
+      "Watermark Tracking: Manual watermarking uses an Object Store to persist the maximum record ID or last timestamp processed between flow executions.",
+      "In-Memory Default: Non-persistent Object Stores hold data strictly in memory, causing all stored keys to be lost on application restart.",
+      "Key Expiration: Object Store configurations support timeToLive (TTL) attributes to automatically expire keys after an elapsed duration.",
+      "Flow Variable Limitation: Flow variables are discarded at the end of an event and cannot be used to retain watermarks across flow runs.",
+      "Automatic Connector Watermarks: Sources such as File On New or Updated File and Database On Table Row maintain internal watermarks using an Object Store.",
+      "Store and Retrieve: The Object Store connector provides Store, Retrieve, Retrieve All, and Remove operations to manage key-value pairs."
+    ],
+    "principles": [
+      "Flow variables exist only for the lifecycle of a single event; persisting state across distinct flow executions requires an Object Store.",
+      "For watermarking in CloudHub, Object Store v2 must be enabled in the application settings to preserve state across worker restarts."
+    ],
+    "recall": [
+      {
+        "q": "Where should a Scheduler flow store a watermark to survive application restarts?",
+        "a": "In a persistent Object Store."
+      },
+      {
+        "q": "Can flow variables persist state across different flow executions?",
+        "a": "No, flow variables are cleared once the flow execution finishes."
+      },
+      {
+        "q": "What happens to data stored in a non-persistent Object Store when an application restarts?",
+        "a": "All data is lost because it is kept strictly in volatile memory."
+      }
+    ]
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-n1",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "points": [
+      "Propagate Rethrow: On Error Propagate executes its internal processors, rolls back any active transaction, and rethrows the error to the parent caller.",
+      "Propagate HTTP Status: When an error propagates to an HTTP Listener, it returns an HTTP 500 status code and sends error.description as the default response body.",
+      "Continue Success: On Error Continue catches the error, executes its internal processors, and marks the flow execution as successful (HTTP 200).",
+      "Continue Payload: The payload generated inside an On Error Continue scope becomes the successful response payload sent to the HTTP Listener or caller.",
+      "Calling Flow Behavior: When a private flow handles an error with On Error Continue, the parent calling flow treats the call as successful and continues to its next processor.",
+      "Calling Flow Interruption: When a private flow handles an error with On Error Propagate, the error escapes to the parent flow, skipping remaining processors in the parent.",
+      "Match Criteria: Both scopes can filter errors using type attributes or boolean when expressions, evaluated top to bottom."
+    ],
+    "principles": [
+      "On Error Propagate always reports failure upward and yields an HTTP 500 by default, whereas On Error Continue consumes the error and yields an HTTP 200.",
+      "Processors placed after a failing component in the same flow never execute, regardless of whether Propagate or Continue handles the error."
+    ],
+    "recall": [
+      {
+        "q": "What default HTTP status code is returned to an HTTP Listener when On Error Propagate catches an error?",
+        "a": "HTTP 500."
+      },
+      {
+        "q": "What default HTTP status code is returned to an HTTP Listener when On Error Continue catches an error?",
+        "a": "HTTP 200."
+      },
+      {
+        "q": "If a child flow handles an error with On Error Continue, what does the calling parent flow do next?",
+        "a": "The parent flow considers the call successful and continues to its next processor."
+      }
+    ]
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-n1",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "points": [
+      "Try Scope Isolation: A Try scope encapsulates one or more processors with an independent error handler to manage errors without terminating the enclosing flow.",
+      "Transaction Boundaries: Try scopes can initiate isolated transactions that commit or roll back independently.",
+      "Error Object Components: The Mule error object contains error.description, error.errorType, and error.errorMessage.",
+      "Error Type Structure: The error.errorType contains two distinct string fields: namespace (e.g. MULE, HTTP, APP) and identifier (e.g. CONNECTIVITY, NOT_FOUND).",
+      "Error Namespace Hierarchy: Error types form a hierarchy, so a connector's CONNECTIVITY error (e.g. HTTP:CONNECTIVITY) is also matched by MULE:CONNECTIVITY, and every error is matched by ANY.",
+      "Try Propagate Upward: When an error handler inside a Try scope uses On Error Propagate, the error escapes the Try scope and is caught by the flow-level error handler.",
+      "Try Continue Recovery: When a Try scope uses On Error Continue, the flow recovers and execution resumes at the processor immediately following the Try scope."
+    ],
+    "principles": [
+      "Using On Error Continue inside a Try scope allows the main flow to continue executing downstream processors after an error occurs.",
+      "The ANY error type matches all errors, while UNKNOWN matches only errors not explicitly defined in the error hierarchy."
+    ],
+    "recall": [
+      {
+        "q": "What are the two main properties of error.errorType?",
+        "a": "namespace and identifier."
+      },
+      {
+        "q": "What happens to the enclosing flow when a Try scope handles an error with On Error Continue?",
+        "a": "The flow continues executing at the processor immediately following the Try scope."
+      },
+      {
+        "q": "Which general error type matches all possible errors in Mule runtime?",
+        "a": "ANY."
+      }
+    ]
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-n1",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "points": [
+      "Global Default Configuration: A global error handler is designated as the default for all flows lacking an explicit error handler using defaultErrorHandler-ref in the global configuration element.",
+      "Flow Handler Precedence: A flow-level error handler completely overrides the application-wide default error handler for that flow.",
+      "Raise Error Component: The Raise Error component throws a custom error, specifying custom type and description attributes.",
+      "Custom Namespace Rule: Custom error types in Raise Error must use custom namespaces (e.g. ORDER:NOT_FOUND) and cannot use reserved core namespaces such as MULE.",
+      "Error Mapping Mechanism: Error mapping on connector operations remaps technical errors (e.g. HTTP:NOT_FOUND) into business error types (e.g. APP:ACCOUNT_MISSING).",
+      "Top to Bottom Evaluation: Handlers inside an error-handler element evaluate sequentially from top to bottom; the first matching scope executes.",
+      "Re-mapped Matching: When an error is mapped to a custom targetType, downstream error handlers match against the targetType rather than the original sourceType."
+    ],
+    "principles": [
+      "If a flow has its own error handler, that handler, not the global default, handles the errors it matches.",
+      "Technical errors should be remapped to domain-specific error types on the connector operation to avoid conflating identical technical errors from different calls."
+    ],
+    "recall": [
+      {
+        "q": "How do you assign a global error handler as the default for an entire application?",
+        "a": "By setting defaultErrorHandler-ref on the global configuration element."
+      },
+      {
+        "q": "Can Raise Error throw an error with type='MULE:TIMEOUT'?",
+        "a": "No, because MULE is a reserved namespace for Mule runtime errors."
+      },
+      {
+        "q": "What happens when a connector's error mapping transforms HTTP:NOT_FOUND into APP:USER_NOT_FOUND?",
+        "a": "Error handlers evaluate the error against APP:USER_NOT_FOUND instead of HTTP:NOT_FOUND."
+      }
+    ]
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-n1",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "points": [
+      "Pre-Execution Pause: Breakpoints pause execution immediately before the highlighted event processor executes.",
+      "Default Debug Port: The Studio Debugger connects to the embedded Mule runtime process using TCP port 6666 by default.",
+      "Event Inspection: When paused at a breakpoint, the Mule Debugger pane displays the live in-memory payload, attributes, and variables.",
+      "Evaluate Expression View: The Evaluate DataWeave Expression window allows developers to test expressions against the active event without modifying project code.",
+      "Next Processor Step: The Next Processor command (F6) advances execution to the very next processor in the flow sequence.",
+      "Resume Execution: The Resume command (F8) continues flow execution until the next breakpoint is encountered or the flow completes.",
+      "Conditional Breakpoints: Breakpoints can be configured with DataWeave boolean conditions so execution pauses only when the condition evaluates to true."
+    ],
+    "principles": [
+      "Breakpoints pause execution prior to processor execution, so the current processor has not yet altered the payload or variables.",
+      "Running an application in Run mode ignores all breakpoints; breakpoints only trigger when launched in Debug mode."
+    ],
+    "recall": [
+      {
+        "q": "When does execution pause at a processor configured with a breakpoint?",
+        "a": "Immediately before the processor executes."
+      },
+      {
+        "q": "What is the default port for the Anypoint Studio debugger?",
+        "a": "Port 6666."
+      },
+      {
+        "q": "Which Studio debugger command runs execution forward until the next breakpoint?",
+        "a": "Resume (F8)."
+      }
+    ]
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-n1",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "points": [
+      "Default Log Level: If the level attribute is omitted on a Logger component, it defaults to the INFO logging level.",
+      "Log4j2 Configuration: Mule application log categories, levels, and appenders are configured in src/main/resources/log4j2.xml.",
+      "Expression Interpolation: Loggers format dynamic strings by evaluating embedded DataWeave expressions inside the message attribute.",
+      "DataWeave Log Function: The dw::Core log() function prints a prefix and expression value to the system console while returning the value unchanged.",
+      "Operational Dashboards: Anypoint Monitoring provides built-in dashboards tracking CPU, memory, throughput, and error rates across environments.",
+      "Custom Log Categories: Defining custom category attributes on Logger components allows targeted log filtering and routing in log4j2.xml.",
+      "Log Search Capability: Anypoint Monitoring aggregates logs from deployed CloudHub and on-premises applications for centralized log querying."
+    ],
+    "principles": [
+      "The Logger component never changes the message payload, attributes, or variables; it strictly performs side-effect logging.",
+      "The DataWeave log() function is transparent: it logs the target value to the console and passes the exact value through to the enclosing expression."
+    ],
+    "recall": [
+      {
+        "q": "What is the default logging level used by the Logger component?",
+        "a": "INFO."
+      },
+      {
+        "q": "Which file in a Studio project configures logging thresholds and appenders?",
+        "a": "src/main/resources/log4j2.xml."
+      },
+      {
+        "q": "Does the Logger component alter the Mule event payload?",
+        "a": "No, it writes to the log without modifying the payload, attributes, or variables."
+      }
+    ]
   }
 ]
