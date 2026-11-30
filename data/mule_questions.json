@@ -1775,5 +1775,3241 @@
       "A"
     ],
     "explanation": "Adding a Period (P2D = two days) to a Date gives a Date; it rolls over the month."
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-q3",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "question": "Which properties does API autodiscovery need on the runtime?",
+    "options": [
+      "A) A Rate Limiting policy",
+      "B) The RAML file name",
+      "C) The API instance ID in the app, plus anypoint.platform.client_id and client_secret",
+      "D) Only the app name"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Autodiscovery pairs the app with its API Manager instance using the API ID, and the org credentials let the runtime fetch policies.",
+    "source": "https://docs.mulesoft.com/api-manager/latest/"
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-q4",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "question": "When is an API Proxy required instead of using API Autodiscovery?",
+    "options": [
+      "A) When governing an existing non-Mule backend or a service whose source code cannot be modified",
+      "B) When applying an SLA-based rate limiting policy",
+      "C) When deploying to CloudHub 2.0 instead of CloudHub 1.0",
+      "D) When the API specification is written in OAS rather than RAML"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "An API Proxy is an independent Mule application deployed in front of an unmodifiable or non-Mule backend to intercept calls and apply API Manager policies.",
+    "source": "API Manager 2.x | MuleSoft Documentation"
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-q5",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "question": "Which two runtime properties must be passed to the Mule runtime environment so that API Autodiscovery can authenticate with Anypoint Platform and download policies?",
+    "options": [
+      "A) anypoint.platform.username and anypoint.platform.password",
+      "B) anypoint.platform.client_id and anypoint.platform.client_secret",
+      "C) api.instance.id and api.gateway.token",
+      "D) anypoint.org.key and anypoint.env.key"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "The Mule runtime engine requires anypoint.platform.client_id and anypoint.platform.client_secret for the API Gateway component to connect to API Manager.",
+    "source": "API Manager 2.x | MuleSoft Documentation"
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-q6",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "question": "Which global configuration element in a Mule 4 application links an internal flow to an API instance managed in API Manager for Autodiscovery?",
+    "options": [
+      "A) <api-manager:policy apiId=\"...\" />",
+      "B) <proxy:endpoint flowRef=\"...\" />",
+      "C) <api-gateway:autodiscovery apiId=\"...\" flowRef=\"...\" />",
+      "D) <configuration-properties file=\"autodiscovery.yaml\" />"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "In Mule 4, <api-gateway:autodiscovery> specifies the API instance ID (apiId) and references the main flow containing the HTTP Listener (flowRef).",
+    "source": "API Manager 2.x | MuleSoft Documentation"
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-q7",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "question": "An IT department has strict vCore capacity limits and refuses to allocate extra infrastructure cores for API governance. How should developers govern their Mule 4 application?",
+    "options": [
+      "A) Deploy an API Proxy to a separate CloudHub worker",
+      "B) Write custom Java interceptors inside each flow",
+      "C) Move all flows into a shared Mule Domain",
+      "D) Configure API Autodiscovery directly in the Mule application"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Autodiscovery embeds policy enforcement directly in the existing application runtime, consuming no additional vCores, whereas a proxy requires its own worker.",
+    "source": "Salesforce Certified MuleSoft Developer Practice Exam.pdf"
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-q8",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "question": "An application has Autodiscovery configured and active with a Client ID Enforcement policy. A client makes a request without providing client credentials. What response does the client receive?",
+    "options": [
+      "A) HTTP 401 Unauthorized, returned by the API Gateway before the application flow executes",
+      "B) HTTP 200 OK, because policies only inspect successful responses",
+      "C) HTTP 404 Not Found, because the flow is hidden",
+      "D) HTTP 500 Internal Server Error thrown by the HTTP Listener"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The embedded API Gateway intercepts incoming requests before the flow executes. If credentials fail validation, it immediately returns HTTP 401 Unauthorized.",
+    "source": "Using API Policies for Security and Governance in MuleSoft API Manager"
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-q9",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "question": "An SLA-based policy has been enabled in API Manager. What should now be changed in the RAML specification and/or the API proxy to enforce the SLA-based policy?",
+    "options": [
+      "A) Add required headers to the RAML specification and redeploy the new API proxy",
+      "B) Restart the API proxy to clear the API policy cache",
+      "C) Add new property placeholders and redeploy the API proxy",
+      "D) Add new environment variables and restart the API proxy"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Enforcing an SLA-based policy (such as Rate Limiting - SLA based) requires client applications to pass Client ID and Client Secret credentials, which must be declared as required headers in the RAML specification and redeployed to the proxy. Simply restarting the proxy without updating the contract does not enable client identification (Option B), and environment variables/placeholders do not define API contract requirements (Options C and D).",
+    "source": "Official practice exam Q60 (DEX401 student files)"
+  },
+  {
+    "id": "api-led-connectivity-and-application-networks-q3",
+    "syllabusItem": "API-led Connectivity & Application Networks",
+    "domain": "net",
+    "question": "A Process API needs customer data from Salesforce and SAP. In API-led connectivity, what should it call?",
+    "options": [
+      "A) The Salesforce and SAP System APIs",
+      "B) Salesforce and SAP directly, through their connectors",
+      "C) An API proxy for each Experience API",
+      "D) The mobile Experience API"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Process APIs orchestrate System APIs. Calling the systems directly would duplicate System API logic and tie the Process API to each system's data model.",
+    "source": "https://blogs.mulesoft.com/digital-transformation/coe-c4e-away-teams/"
+  },
+  {
+    "id": "api-led-connectivity-and-application-networks-q4",
+    "syllabusItem": "API-led Connectivity & Application Networks",
+    "domain": "net",
+    "question": "Which statement describes an application network?",
+    "options": [
+      "A) One central ESB that every system must route through",
+      "B) A private network between CloudHub workers",
+      "C) Applications, data and devices connected through reusable APIs, so new projects build on existing assets",
+      "D) A point-to-point integration for each pair of systems"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "An application network grows as teams publish reusable APIs. Point-to-point integrations are what it replaces.",
+    "source": "https://blogs.mulesoft.com/digital-transformation/coe-c4e-away-teams/"
+  },
+  {
+    "id": "api-led-connectivity-and-application-networks-q5",
+    "syllabusItem": "API-led Connectivity & Application Networks",
+    "domain": "net",
+    "question": "Compared with a traditional Center of Excellence (CoE), what does a C4E do?",
+    "options": [
+      "A) Keeps all integration expertise central and builds every project itself",
+      "B) Approves every deployment to CloudHub",
+      "C) Replaces API Manager for enforcing policies",
+      "D) Enables business teams to deliver their own projects by publishing reusable assets and best practices"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "A CoE keeps expertise central. A C4E spreads it out, so teams self-serve through Exchange assets, templates and guidance.",
+    "source": "https://blogs.mulesoft.com/digital-transformation/coe-c4e-away-teams/"
+  },
+  {
+    "id": "api-led-connectivity-and-application-networks-q6",
+    "syllabusItem": "API-led Connectivity & Application Networks",
+    "domain": "net",
+    "question": "In an application network, the implementation, not the interface, of a product API is being changed. Does anything need to change in the other APIs or the associated applications that consume the product API, and if so, what are these changes?",
+    "options": [
+      "A) The applications associated with the other APIs must be restarted",
+      "B) The other APIs must be updated to consume the updated product API",
+      "C) The applications associated with the other APIs must be recoded",
+      "D) Nothing needs to be changed in the other APIs or their associated applications"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "In an application network, modern APIs use loose coupling where consumers bind to the API interface contract rather than the underlying implementation. Changing the implementation behind a stable interface requires no changes to consuming applications or APIs, whereas changing the interface would break consumers.",
+    "source": "Official practice exam Q1 (DEX401 student files)"
+  },
+  {
+    "id": "api-led-connectivity-and-application-networks-q7",
+    "syllabusItem": "API-led Connectivity & Application Networks",
+    "domain": "net",
+    "question": "According to MuleSoft, what is the first step to create a Modern API for use in an application network?",
+    "options": [
+      "A) Create an API specification and get feedback from stakeholders",
+      "B) Create a prototype of the API implementation",
+      "C) Gather a list of requirements to secure the API",
+      "D) Performance tune and optimize the backend systems and network"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "MuleSoft follows an API-design-first methodology where creating an API specification and gathering feedback from stakeholders is the critical initial step to establish the contract before development. Prototyping, securing, or tuning the backend implementation are later phases in the API lifecycle that depend on an approved specification.",
+    "source": "Official practice exam Q2 (DEX401 student files)"
+  },
+  {
+    "id": "api-led-connectivity-and-application-networks-q8",
+    "syllabusItem": "API-led Connectivity & Application Networks",
+    "domain": "net",
+    "question": "A development team was developing a mobile banking app. It took the team two months to create their own APIs to access transaction information from a central database. The development team later found out that another team had already built an API that accessed this transaction information. According to MuleSoft, what organization structure could have saved the development team two months of development time?",
+    "options": [
+      "A) Center of Excellence",
+      "B) MuleSoft Support Center",
+      "C) Central API Review Board",
+      "D) Center for Enablement"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "A Center for Enablement (C4E) is designed to drive asset discoverability and reuse across teams, which would have allowed the mobile team to find and reuse the existing transaction API in Anypoint Exchange. In contrast, a traditional Center of Excellence (CoE) acts as a centralized delivery bottleneck rather than enabling cross-team self-service and discovery.",
+    "source": "Official practice exam Q3 (DEX401 student files)"
+  },
+  {
+    "id": "api-led-connectivity-and-application-networks-q9",
+    "syllabusItem": "API-led Connectivity & Application Networks",
+    "domain": "net",
+    "question": "Refer to the exhibit. The API specification supports searching for articles on the searchworld.org site. What is the correct URL and HTTP method to retrieve articles about \"einstein\" in XML format?",
+    "code": "ENDPOINT:\nhttps://www.searchworld.org/s/api.php\n\nQUERY PARAMETERS:\naction - Action type - required\noptions: compare,delete,save,search\nquery - Search string - required\nprofile - Search profile to use\noptions: strict,normal,classic\nformat - The format of the output\noptions: xml,xmlfm,json,jsonfm\nnamespace - Namespaces to search\noptions: 1,2,3,4\n\nHEADERS:\nAUTH - Authentication token - required",
+    "options": [
+      "A) Method: GET | Request URL: https://www.searchworld.org/s/api.php?action=search&query=einstein&format=xml | Headers: AUTH: SK33DKD83829283JS",
+      "B) Method: GET | Request URL: https://www.searchworld.org/s/api.php?&query=einstein&format=xml | Headers: AUTH: SK33DKD83829283JS",
+      "C) Method: POST | Request URL: https://www.searchworld.org/s/api.php?action=search&query=einstein&format=xml | Headers: AUTH: SK33DKD83829283JS",
+      "D) Method: GET | Request URL: https://www.searchworld.org/s/api.php?action=search&query=einstein&format=xml | Headers: (none)"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Retrieving data requires the HTTP GET method, and the endpoint specification marks action, query, and the AUTH header as strictly required parameters. Option B omits the required action query parameter, Option C uses POST instead of GET, and Option D omits the required AUTH header.",
+    "source": "Official practice exam Q4 (DEX401 student files)"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q4",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "A client calls GET /flights/abc, but the RAML defines /flights/{ID} with ID of type integer. What does APIkit return?",
+    "options": [
+      "A) 200 with an empty array",
+      "B) 400 Bad Request",
+      "C) 404 Not Found",
+      "D) 500 Internal Server Error"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "APIkit validates URI parameters against their types. \"abc\" isn't an integer, so it raises APIKIT:BAD_REQUEST.",
+    "source": "https://docs.mulesoft.com/apikit/latest/apikit-4-for-rest"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q5",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "You add a new resource to the RAML after scaffolding. What do you do in Studio to get its flow?",
+    "options": [
+      "A) Regenerate flows from the RAML (scaffold again). APIkit adds the missing flows and keeps the existing ones",
+      "B) Delete the project and scaffold from scratch",
+      "C) Nothing; the router creates flows at runtime",
+      "D) Write the router config by hand; scaffolding runs only once"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Re-scaffolding adds flows for new resources and methods and leaves the implemented flows alone.",
+    "source": "https://docs.mulesoft.com/apikit/latest/apikit-4-for-rest"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q6",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "A RAML specification defines GET /products with an example JSON array in the 200 response. Right after APIkit scaffolds the project in Studio, what does sending GET /products return?",
+    "code": "#%RAML 1.0\ntitle: Products API\n/products:\n  get:\n    responses:\n      200:\n        body:\n          application/json:\n            example: | \n              [{\"id\": 1, \"name\": \"Widget\"}]",
+    "options": [
+      "A) HTTP 200 with the JSON array [{\"id\": 1, \"name\": \"Widget\"}]",
+      "B) HTTP 501 Not Implemented",
+      "C) HTTP 204 No Content with an empty body",
+      "D) HTTP 404 Resource Not Found"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "APIkit generates an implementation flow with a Transform Message pre-populated with the example from the RAML specification, allowing immediate mock testing.",
+    "source": "APIkit for REST | MuleSoft Documentation"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q7",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "A RAML specification defines a POST operation on /customers/{custId}/addresses. Using default APIkit scaffolding with config name 'api-config', what is the name of the generated private flow?",
+    "options": [
+      "A) post:/customers/{custId}/addresses:api-config",
+      "B) api-config:customers:addresses:post",
+      "C) post-customers-addresses-flow",
+      "D) post:\\customers\\(custId)\\addresses:api-config"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "APIkit names flows using the convention method:\\resourcePath:config, where URI parameters are enclosed in parentheses, producing post:\\customers\\(custId)\\addresses:api-config.",
+    "source": "APIkit for REST | MuleSoft Documentation"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q8",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "A client calls GET /orders/abc against an APIkit application. The RAML specification defines /orders/{orderId} where orderId is of type integer. What does APIkit return?",
+    "options": [
+      "A) HTTP 404 Not Found",
+      "B) HTTP 400 Bad Request with an APIKIT:BAD_REQUEST error",
+      "C) HTTP 200 with an empty body",
+      "D) HTTP 500 Internal Server Error"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "The APIkit Router validates path and query parameters against the RAML types. Since 'abc' cannot be coerced to an integer, it throws APIKIT:BAD_REQUEST, which maps to HTTP 400.",
+    "source": "APIkit for REST | MuleSoft Documentation"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q9",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "A developer updates an existing RAML file in Anypoint Studio by adding a new DELETE method to /accounts. What is the recommended way to generate the implementation flow for this new method?",
+    "options": [
+      "A) Delete the project and re-import the specification from Exchange",
+      "B) Manually write the private flow and configure routing tables in XML",
+      "C) Re-scaffold the project by selecting 'Generate Flows from REST API'; APIkit adds only the missing flow and preserves existing flows",
+      "D) Restart the Mule runtime; APIkit dynamically creates the flow at runtime"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Re-scaffolding the API in Studio causes APIkit to detect missing resources and methods, creating only the new flows without modifying or overwriting existing implementations.",
+    "source": "How to Use APIkit Router in Mule 4 - DZone"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q10",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "A client sends an HTTP POST request with header 'Content-Type: text/plain' to an APIkit router. The RAML specification defines that POST /data only accepts 'application/json'. What HTTP status code and APIkit error does the client receive?",
+    "options": [
+      "A) HTTP 415 Unsupported Media Type (APIKIT:UNSUPPORTED_MEDIA_TYPE)",
+      "B) HTTP 406 Not Acceptable (APIKIT:NOT_ACCEPTABLE)",
+      "C) HTTP 400 Bad Request (APIKIT:BAD_REQUEST)",
+      "D) HTTP 500 Server Error (APIKIT:NOT_IMPLEMENTED)"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "When an incoming request body has a Content-Type not specified in the RAML, APIkit throws APIKIT:UNSUPPORTED_MEDIA_TYPE (HTTP 415). (406 occurs when the Accept header cannot be satisfied).",
+    "source": "APIkit for REST | MuleSoft Documentation"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q11",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "A Mule application contains two HTTP Listeners, each configured for different API endpoints: http://acme.com/apis/orders and http://acme.com/apis/customers. What base path value should be set in an HTTP Listener config element so that it can be used to configure both HTTP Listeners?",
+    "options": [
+      "A) /apis/?",
+      "B) /apis/",
+      "C) /apis/*",
+      "D) /apis/orders|customers"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "In an HTTP Listener config, the base path is defined as a prefix path (such as /apis/ or /apis), and each flow's listener specifies its own sub-path (e.g., /orders and /customers). Wildcards like * or regex expressions like | and ? are invalid in HTTP Listener base paths.",
+    "source": "Official practice exam Q22 (DEX401 student files)"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q12",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "Refer to the exhibit. How many private flows does APIkit generate from the RAML specification?",
+    "code": "#%RAML 1.0\ntitle: ACME Airlines\nversion: 1.0\n\n/flights:\n  get:\n    responses:\n      200:\n      404:\n\n/airline:\n  get:\n    queryParameters:\n      code: string\n    responses:\n      200:\n      404:\n\n/accounts:\n  get:\n    responses:\n      200:\n      404:\n  post:\n    responses:\n      201:",
+    "options": [
+      "A) 1",
+      "B) 2",
+      "C) 3",
+      "D) 4"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "APIkit generates one private implementation flow for each resource and HTTP method combination defined in the RAML specification. Counting the methods in the spec: GET /flights, GET /airline, GET /accounts, and POST /accounts results in exactly 4 private flows.",
+    "source": "Official practice exam Q23 (DEX401 student files)"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q13",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "When using MuleSoft's API-led connectivity approach, what HTTP method in a RESTful web service is generally recommended to be used to completely replace an existing resource?",
+    "options": [
+      "A) PATCH",
+      "B) PUT",
+      "C) POST",
+      "D) GET"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "In standard REST architectural guidelines and API-led connectivity, PUT is the idempotent method designed to completely replace an existing resource with the provided representation. PATCH is reserved for partial updates, POST is typically used for creating new resources, and GET is strictly a read-only retrieval method.",
+    "source": "Official practice exam Q24 (DEX401 student files)"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-q14",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "question": "An API specification is defined using RAML. What is the next step to create a REST Connect connector from this API specification?",
+    "options": [
+      "A) Add the specification to a Mule project's src/main/resources/api folder",
+      "B) Download the API specification and build the interface using APIkit",
+      "C) Publish the API specification to Anypoint Exchange",
+      "D) Implement the API specification using Flow Designer"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "REST Connect automatically generates custom Mule connectors from API specifications as soon as the RAML or OAS spec is published to Anypoint Exchange. Scaffolding in Studio or implementing in Flow Designer develops an application implementation, but does not generate the REST Connect connector asset.",
+    "source": "Official practice exam Q25 (DEX401 student files)"
+  },
+  {
+    "id": "anypoint-platform-components-q3",
+    "syllabusItem": "Anypoint Platform Components",
+    "domain": "net",
+    "question": "Which Anypoint Platform component do you use to discover and share APIs, templates and connectors across the organisation?",
+    "options": [
+      "A) API Manager",
+      "B) Runtime Manager",
+      "C) Anypoint Monitoring",
+      "D) Anypoint Exchange"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Exchange is the catalogue of reusable assets. API Manager applies policies, Runtime Manager deploys and manages apps, and Monitoring shows metrics and logs.",
+    "source": "https://docs.mulesoft.com/exchange/"
+  },
+  {
+    "id": "anypoint-platform-components-q4",
+    "syllabusItem": "Anypoint Platform Components",
+    "domain": "net",
+    "question": "Where do you deploy a Mule app to CloudHub and change its worker size?",
+    "options": [
+      "A) API Manager",
+      "B) Design Center",
+      "C) Runtime Manager",
+      "D) Exchange"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Runtime Manager deploys, starts, stops and scales applications. Design Center is for writing API specs and Exchange is for sharing assets.",
+    "source": "https://docs.mulesoft.com/cloudhub/"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-q5",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "question": "A variable is set inside a Batch Step. Is it available in On Complete?",
+    "options": [
+      "A) Yes, as an array of every record's value",
+      "B) No. Changes made during the Process phase don't reach On Complete",
+      "C) Only if the aggregator is on",
+      "D) Yes, with the last record's value"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "The docs say Process-phase variable changes don't propagate to On Complete. Only variables from the triggering event, plus batchJobInstanceId, are there.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-q6",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "question": "vars.status is \"start\" before a Batch Job, and every Batch Step sets it to \"done\". What does a Logger right after the Batch Job print?",
+    "options": [
+      "A) \"start\"",
+      "B) \"done\"",
+      "C) null",
+      "D) An array of statuses"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The job runs asynchronously, and record variables stay inside it. Downstream, the variable keeps the value it had before the job.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-q7",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "question": "Which input can a Batch Job split into records without a transformation first?",
+    "options": [
+      "A) A plain text file",
+      "B) A CSV string",
+      "C) A JSON array",
+      "D) A binary image"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The docs say the job splits Java iterables, iterators and arrays, plus JSON and XML payloads. It can't split other formats, so turn a CSV into an array first.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-q8",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "question": "How many Batch Aggregators can one Batch Step have?",
+    "options": [
+      "A) Two: one for successes, one for failures",
+      "B) One",
+      "C) None; aggregators belong to the Batch Job",
+      "D) Unlimited"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "A Batch Aggregator is optional, and you can add only one to a Batch Step.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-q9",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "question": "The Mule runtime crashes halfway through a Batch Job. What happens on restart?",
+    "options": [
+      "A) The records are lost",
+      "B) Every record is marked failed",
+      "C) The job instance resumes where it stopped, because records sit in persistent queues",
+      "D) The job starts over from the first record"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Batch stores records in persistent queues, so a redeploy or crash doesn't lose the job's progress.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-q10",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "question": "A Batch Step has acceptPolicy=\"ONLY_FAILURES\". Which records does it process?",
+    "options": [
+      "A) None until On Complete",
+      "B) Only records that failed in an earlier step",
+      "C) Every record",
+      "D) Only records that succeeded"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "NO_FAILURES (the default) takes only successful records, ONLY_FAILURES only failed ones, and ALL takes both. ONLY_FAILURES suits a cleanup or logging step.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-q11",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "question": "A batch job is defined by a Batch Job scope that contains three batch steps. The Batch Job scope and Batch Step scopes are configured with default acceptPolicy values. An event processor in the second Batch Step scope throws an error because the input data is incomplete. What is the default behavior of the batch job after the error is thrown?",
+    "options": [
+      "A) The second Batch Step scope's error is reversed and the repaired records are passed to the third Batch Step scope for processing",
+      "B) The second Batch Step scope is retried with the same data",
+      "C) The Batch Job scope stops processing all records",
+      "D) All existing in-flight records are discarded, but new records are still passed to the first Batch Step scope and processed"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "By default, a Batch Job has maxFailedRecords set to 0, meaning that if any record in any batch step throws an unhandled error, the entire batch job stops processing further records immediately. Options A, B, and D describe behaviors that do not occur under default configurations (reversing errors, retrying records, or continuing to feed new records).",
+    "source": "Official practice exam Q33 (DEX401 student files)"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-q12",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "question": "Refer to the exhibit. The input array of strings is passed to the batch job, which does NOT do any filtering or aggregating. What payload is logged by the Logger component?",
+    "code": "Flow Diagram:\nbatch flow: Scheduler -> Set Payload (['Apple', 'Banana']) -> processRecordsBatchJob (Process Records: Batch_Step1 [Set Payload (payload ++ '1')] -> Batch_Step2 [Set Payload (payload ++ '2')]; On Complete: Logger [payload])",
+    "options": [
+      "A) [ \"Apple\", \"Banana\" ]",
+      "B) Summary report of processed records",
+      "C) [ \"Apple12\", \"Banana12\" ]",
+      "D) [ \"Apple1\", \"Banana1\", 2 ]"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "In a Batch Job, the On Complete phase does not receive or process the individual record payloads; it receives only a BatchJobResult summary object detailing total, successful, and failed record statistics. Thus, logging payload in On Complete outputs the summary report rather than the processed array of strings.",
+    "source": "Official practice exam Q34 (DEX401 student files)"
+  },
+  {
+    "id": "choice-router-q3",
+    "syllabusItem": "Choice Router",
+    "domain": "route",
+    "question": "Which expression belongs in a Choice when to send orders over 100 down a route?",
+    "options": [
+      "A) #[vars.amount = 100]",
+      "B) payload.amount > 100 (without #[ ])",
+      "C) #[payload.amount > 100]",
+      "D) ${payload.amount > 100}"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "when takes a DataWeave expression that returns a Boolean, wrapped in #[ ].",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/routers-landing-page"
+  },
+  {
+    "id": "choice-router-q4",
+    "syllabusItem": "Choice Router",
+    "domain": "route",
+    "question": "Refer to the exhibits. The <when> expression for the Choice router needs to be written. What is a valid <when> expression to route Mule events to the non-default flow?",
+    "code": "Flow Diagram:\ncheckCompany: Scheduler -> Set Payload ({company: \"MuleSoft\"}) -> Choice (Company is MuleSoft? [When ??? -> Set Payload (\"True\")], [Default -> Set Payload (\"Default\")])\n\nXML:\n<flow name=\"checkCompany\">\n  <scheduler doc:name=\"Scheduler\">\n    <scheduling-strategy>\n      <fixed-frequency frequency=\"5000\" />\n    </scheduling-strategy>\n  </scheduler>\n  <set-payload value='#[{company: \"MuleSoft\"}]' doc:name='{company: \"MuleSoft\"}' />\n  <choice doc:name=\"Company is MuleSoft?\">\n    <when expression=\"When ???\">\n      <set-payload value='#[\"True\"]' doc:name=\"'True'\" />\n    </when>\n    <otherwise>\n      <set-payload value='#[\"Default\"]' doc:name=\"'Default'\" />\n    </otherwise>\n  </choice>\n</flow>",
+    "options": [
+      "A) #[ company = \"MuleSoft\" ]",
+      "B) #[ if( 'MuleSoft' == payload.company ) ]",
+      "C) #[ if( company = \"MuleSoft\" ) ]",
+      "D) #[ 'MuleSoft' == payload.'company' ]"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "In a Choice router, the when expression must evaluate to a boolean comparison using ==, and object keys can be accessed with dot notation using quotes like payload.'company'. Option A uses an assignment operator (=) rather than equality (==) and omits payload, while Options B and C redundantly wrap expressions in if(...) which is invalid syntax for a boolean condition.",
+    "source": "Official practice exam Q44 (DEX401 student files)"
+  },
+  {
+    "id": "choice-router-q5",
+    "syllabusItem": "Choice Router",
+    "domain": "route",
+    "question": "Refer to the exhibits. The Mule application contains a Choice router. What is logged when the flow completes?",
+    "code": "Flow Diagram:\nchooseRegion: Scheduler -> Set Payload (\"REGION\") -> Choice (When #[not isEmpty(payload)] -> Set Payload \"US\", When #[payload is String] -> Set Payload \"EU\", Default -> Logger payload) -> Logger (payload)\n\nXML:\n<flow name=\"chooseRegion\">\n  <scheduler doc:name=\"Scheduler\">\n    <scheduling-strategy>\n      <fixed-frequency frequency=\"5000\" />\n    </scheduling-strategy>\n  </scheduler>\n  <set-payload value='#[\"REGION\"]' doc:name=\"'REGION'\" />\n  <choice doc:name=\"Choice\">\n    <when expression=\"#[not isEmpty(payload)]\">\n      <set-payload value='#[\"US\"]' doc:name=\"'US'\" />\n    </when>\n    <when expression=\"#[payload is String]\">\n      <set-payload value='#[\"EU\"]' doc:name=\"'EU'\" />\n    </when>\n    <otherwise>\n      <logger level=\"INFO\" doc:name=\"payload\" message=\"#[payload]\" />\n    </otherwise>\n  </choice>\n  <logger level=\"INFO\" doc:name=\"payload\" message=\"#[payload]\" />\n</flow>",
+    "options": [
+      "A) \"US\"",
+      "B) \"EU\"",
+      "C) [\"US\",\"EU\"]",
+      "D) \"REGION\""
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The Choice router evaluates its routes top-to-bottom and executes only the first condition that evaluates to true. Since \"REGION\" is not empty, the first when condition (not isEmpty(payload)) matches immediately, setting the payload to \"US\" and skipping all subsequent routes.",
+    "source": "Official practice exam Q47 (DEX401 student files)"
+  },
+  {
+    "id": "dataweave-core-functions-q5",
+    "syllabusItem": "DataWeave Core Functions",
+    "domain": "dw",
+    "question": "What does this return?",
+    "code": "[3, 1, 2] orderBy $",
+    "options": [
+      "A) [3, 2, 1]",
+      "B) [3, 1, 2]",
+      "C) [1, 2, 3]",
+      "D) 6"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "orderBy sorts ascending by the lambda's result. Reverse it with [-1 to 0] for descending.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-core-functions-q6",
+    "syllabusItem": "DataWeave Core Functions",
+    "domain": "dw",
+    "question": "A function named newProdCode needs to be defined that accepts two input parameters, an integer value for itemID and a string value for productCategory, and returns a new product code. What is the correct DataWeave code to define the newProdCode function?",
+    "options": [
+      "A) function newProdCode(itemID: Number, productCategory: String) = \"PC-\" ++ productCategory ++ (itemID as String)",
+      "B) var newProdCode(itemID: Number, productCategory: String) -> \"PC-\" ++ productCategory ++ (itemID as String)",
+      "C) fun newProdCode(itemID: Number, productCategory: String) = \"PC-\" ++ productCategory ++ (itemID as String)",
+      "D) fun newProdCode(itemID: Number, productCategory: String) -> \"PC-\" ++ productCategory ++ (itemID as String)"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "DataWeave 2.0 defines functions in the script header using the fun keyword followed by the function signature and an equals sign (=). Option A incorrectly uses function, Option B uses var, and Option D uses an arrow (->) instead of an equals sign.",
+    "source": "Official practice exam Q38 (DEX401 student files)"
+  },
+  {
+    "id": "dataweave-core-functions-q7",
+    "syllabusItem": "DataWeave Core Functions",
+    "domain": "dw",
+    "question": "Refer to the exhibit. An event payload contains an unordered array of flight objects, where every object has a price key and a toAirport key. What is valid DataWeave code to return flights with a price under 500, grouped by toAirport in ascending order, with the lowest price first?",
+    "code": "Left (Input JSON Payload):\n[\n  {\n    \"planeType\": \"Boeing 787\",\n    \"code2\": \"0001\",\n    \"toAirport\": \"LAX\",\n    \"takeOffDate\": \"2015-01-20\",\n    \"fromAirport\": \"MUA\",\n    \"price\": 541,\n    \"airlineName\": \"American Airlines\",\n    \"seatsAvailable\": \"none\",\n    \"code1\": \"rree\"\n  },\n  {\n    \"planeType\": \"Boeing 747\",\n    \"code2\": \"0123\",\n    \"toAirport\": \"CLE\",\n    \"takeOffDate\": \"2015-01-25\",\n    \"fromAirport\": \"MUA\",\n    \"price\": 300,\n    \"airlineName\": \"American Airlines\",\n    \"seatsAvailable\": \"7\",\n    \"code1\": \"rree\"\n  },\n  ...\n]\n\nRight (Output JSON Payload):\n{\n  \"CLE\": [\n    {\n      \"planeType\": \"Boeing 737\",\n      \"code2\": \"1000\",\n      \"toAirport\": \"CLE\",\n      \"takeOffDate\": \"2015-01-20\",\n      \"fromAirport\": \"MUA\",\n      \"price\": 200,\n      \"airlineName\": \"American Airlines\",\n      \"seatsAvailable\": \"5\",\n      \"code1\": \"rree\"\n    },\n    {\n      \"planeType\": \"Boeing 747\",\n      \"code2\": \"0123\",\n      \"toAirport\": \"CLE\",\n      \"takeOffDate\": \"2015-01-25\",\n      \"fromAirport\": \"MUA\",\n      \"price\": 300,\n      \"airlineName\": \"American Airlines\",\n      \"seatsAvailable\": \"7\",\n      \"code1\": \"rree\"\n    }\n  ],\n  \"SFO\": [ ... ]\n}",
+    "options": [
+      "A) payload groupBy $.toAirport filter $.price < 500 orderBy $.price",
+      "B) payload groupBy $.toAirport filter $.price > 500 orderBy $.price",
+      "C) payload filter $.price < 500 orderBy $.price groupBy $.toAirport",
+      "D) payload filter $.price > 500 orderBy $.price groupBy $.toAirport"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "DataWeave functions evaluate left-to-right on arrays, so the array must first be filtered with filter $.price < 500, then sorted with orderBy $.price so that the lowest prices appear first within each list, and finally grouped into an object using groupBy $.toAirport. Options A and B call groupBy first (which produces an object where array filter cannot be directly applied), and Option D filters for prices greater than 500.",
+    "source": "Official practice exam Q41 (DEX401 student files)"
+  },
+  {
+    "id": "dataweave-core-functions-q8",
+    "syllabusItem": "DataWeave Core Functions",
+    "domain": "dw",
+    "question": "What is the output type of the DataWeave map function?",
+    "options": [
+      "A) String",
+      "B) Array",
+      "C) Object",
+      "D) Map"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "The DataWeave map function iterates over each element in an array and returns a new Array of transformed elements. To iterate over and return key-value pairs in an object, mapObject is used instead.",
+    "source": "Official practice exam Q42 (DEX401 student files)"
+  },
+  {
+    "id": "dataweave-expressions-in-processors-q2",
+    "syllabusItem": "DataWeave Expressions in Processors",
+    "domain": "events",
+    "question": "A client calls POST /orders. Which expression returns \"POST\"?",
+    "options": [
+      "A) attributes.requestMethod",
+      "B) vars.method",
+      "C) payload.method",
+      "D) attributes.method"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "The HTTP Listener's attributes include method, requestPath, headers, queryParams and uriParams.",
+    "source": "https://docs.mulesoft.com/http-connector/latest/http-listener-ref"
+  },
+  {
+    "id": "dataweave-expressions-in-processors-q3",
+    "syllabusItem": "DataWeave Expressions in Processors",
+    "domain": "events",
+    "question": "What does this expression return when payload is {\"items\": [4, 7, 9]}?",
+    "code": "#[payload.items[-1]]",
+    "options": [
+      "A) 9",
+      "B) null",
+      "C) 4",
+      "D) [9]"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "A negative index counts from the end, so -1 is the last element.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-expressions-in-processors-q4",
+    "syllabusItem": "DataWeave Expressions in Processors",
+    "domain": "events",
+    "question": "A web client sends a request to http://localhost:8081/books/0471767840. The value \"0471767840\" is captured by a Set Variable transformer to a variable named bookISBN. What is a valid DataWeave expression to access the bookISBN variable later in the flow?",
+    "options": [
+      "A) vars.bookISBN",
+      "B) bookISBN",
+      "C) variables.bookISBN",
+      "D) attributes.bookISBN"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "In Mule 4 DataWeave expressions, flow variables stored in the event are accessed through the vars keyword prefix as vars.bookISBN. Accessing the variable name directly without vars. is invalid in DataWeave, while variables and attributes are incorrect contexts.",
+    "source": "Official practice exam Q11 (DEX401 student files)"
+  },
+  {
+    "id": "dataweave-modules-dwl-files-and-lookup-q4",
+    "syllabusItem": "DataWeave Modules, .dwl Files & lookup()",
+    "domain": "dw",
+    "question": "A script calls lookup(\"getRates\", payload). What must getRates be?",
+    "options": [
+      "A) An HTTP endpoint",
+      "B) A subflow",
+      "C) A flow (not a subflow) in the same app",
+      "D) A DataWeave function"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "lookup() runs a flow and returns its payload. It doesn't work with subflows.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-output-formats-json-xml-csv-java-q5",
+    "syllabusItem": "DataWeave Output Formats: JSON, XML, CSV, Java",
+    "domain": "dw",
+    "question": "What does this script output?",
+    "code": "%dw 2.0\noutput application/csv\n---\n[{ \"name\": \"Ana\", \"role\": \"dev\" }]",
+    "options": [
+      "A) An error: CSV needs a schema",
+      "B) A header row name,role then the row Ana,dev",
+      "C) The JSON text, unchanged",
+      "D) Only the row Ana,dev"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "CSV output writes the keys as a header row by default (header=true).",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dataweave-formats"
+  },
+  {
+    "id": "dataweave-output-formats-json-xml-csv-java-q6",
+    "syllabusItem": "DataWeave Output Formats: JSON, XML, CSV, Java",
+    "domain": "dw",
+    "question": "Which XML does this script produce?",
+    "code": "%dw 2.0\noutput application/xml\n---\n{ user @(id: \"7\"): { name: \"Ana\" } }",
+    "options": [
+      "A) <user><id>7</id><name>Ana</name></user>",
+      "B) An error: attributes need a schema",
+      "C) <user id=7 name=Ana/>",
+      "D) <user id=\"7\"><name>Ana</name></user>"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "@( ) after a key writes XML attributes. The object holds one root element, user.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dataweave-formats"
+  },
+  {
+    "id": "dataweave-selectors-q6",
+    "syllabusItem": "DataWeave Selectors",
+    "domain": "dw",
+    "question": "What does the expression return for this XML input?",
+    "code": "<order><item>A</item><item>B</item></order>\n\nExpression: payload.order.*item",
+    "options": [
+      "A) null",
+      "B) \"B\"",
+      "C) \"A\"",
+      "D) [\"A\", \"B\"]"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "The multi-value selector (.*) returns every matching key as an array. A single-value selector returns only the first.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-selectors-q7",
+    "syllabusItem": "DataWeave Selectors",
+    "domain": "dw",
+    "question": "Which selector returns every id at any depth?",
+    "options": [
+      "A) payload..id",
+      "B) payload[id]",
+      "C) payload.id",
+      "D) payload.*id"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The descendants selector (..) searches all levels.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-syntax-header-body-variables-and-functions-q6",
+    "syllabusItem": "DataWeave Syntax: Header, Body, Variables & Functions",
+    "domain": "dw",
+    "question": "What does this script output?",
+    "code": "%dw 2.0\noutput application/json\nfun add(a, b) = a + b\nvar base = 10\n---\nadd(base, 5)",
+    "options": [
+      "A) \"105\"",
+      "B) An error: functions can't be used in the body",
+      "C) 10",
+      "D) 15"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "The header (above ---) declares functions with fun and variables with var. The body can use them.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-syntax-header-body-variables-and-functions-q7",
+    "syllabusItem": "DataWeave Syntax: Header, Body, Variables & Functions",
+    "domain": "dw",
+    "question": "What does this script output for payload.qty = 12?",
+    "code": "%dw 2.0\noutput application/json\n---\nif (payload.qty > 10) \"bulk\" else \"single\"",
+    "options": [
+      "A) \"bulk\"",
+      "B) An error: if needs braces",
+      "C) true",
+      "D) \"single\""
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "if/else is an expression in DataWeave and returns a value.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-types-coercion-and-formatting-q6",
+    "syllabusItem": "DataWeave Types, Coercion & Formatting",
+    "domain": "dw",
+    "question": "What does this return?",
+    "code": "\"2026-12-08\" as Date as String { format: \"dd/MM/yyyy\" }",
+    "options": [
+      "A) \"2026-12-08\"",
+      "B) \"12/08/2026\"",
+      "C) \"08/12/2026\"",
+      "D) An error: dates can't be formatted"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Coerce the string to a Date, then format it as a String with a Java date pattern.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dataweave-types"
+  },
+  {
+    "id": "dataweave-types-coercion-and-formatting-q7",
+    "syllabusItem": "DataWeave Types, Coercion & Formatting",
+    "domain": "dw",
+    "question": "A Utility.dwl file is located in a Mule project at src/main/resources/modules. The Utility.dwl file defines a function named pascalize that reformats strings to pascal case. What is valid DataWeave code to call the pascalize function in a Transform Message component?",
+    "options": [
+      "A) %dw 2.0 output application/json import modules::Utility --- pascalize( \"max mule\" )",
+      "B) %dw 2.0 output application/json import modules.Utility --- Utility.pascalize( \"max mule\" )",
+      "C) %dw 2.0 output application/json import modules.Utility --- pascalize( \"max mule\" )",
+      "D) %dw 2.0 output application/json import modules::Utility --- Utility::pascalize( \"max mule\" )"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "In DataWeave 2.0, modules located in subpackages are imported using double-colon syntax (import modules::Utility), and when the entire module is imported without importing individual members, functions must be referenced with the module prefix and double colons (Utility::pascalize). Options B and C use invalid dot notation for package import, and Option A calls the function unqualified without importing it specifically or using wildcard syntax.",
+    "source": "Official practice exam Q39 (DEX401 student files)"
+  },
+  {
+    "id": "dataweave-types-coercion-and-formatting-q8",
+    "syllabusItem": "DataWeave Types, Coercion & Formatting",
+    "domain": "dw",
+    "question": "Refer to the exhibit. DataWeave code needs to be written to transform the input payload to the output payload. What is valid DataWeave code to perform this transformation?",
+    "code": "Transform Message Studio Interface:\nlist_unknown.dwl\n\nInput Payload:\n[\n  {\n    \"employee1\": {\n      \"firstName\": \"Aanya\",\n      \"lastName\": \"Anand\",\n      \"details\": {\n        \"dept\": \"Engineering\",\n        \"region\": \"APAC\"\n      }\n    }\n  },\n  {\n    \"employee2\": {\n      \"firstName\": \"Bob\",\n      \"lastName\": \"Brown\",\n      \"details\": {\n        \"dept\": \"Marketing\",\n        \"region\": \"USA\"\n      }\n    }\n  }\n]\n\nOutput Payload:\n<?xml version='1.0' encoding='UTF-8'?>\n<employees>\n  <employee firstName=\"Aanya\" lastName=\"Anand\"/>\n</employees>",
+    "options": [
+      "A) %dw 2.0 output application/xml --- employees : employee ( firstName: payload[0].employee1.firstName , lastName: payload[0].employee1.lastName ) : \"\"",
+      "B) %dw 2.0 output application/xml --- employees : employee @( firstName: payload[0].employee1.firstName , lastName: payload[0].employee1.lastName ) : null",
+      "C) %dw 2.0 output application/xml --- employees : employee @( firstName: payload[0].employee1.firstName ; lastName: payload[0].employee1.lastName ) : null",
+      "D) %dw 2.0 output application/xml --- employees : employee ( firstName: payload[0].employee1.firstName ; lastName: payload[0].employee1.lastName ) : \"\""
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "In DataWeave XML output, XML tag attributes must be defined using the @(...) syntax immediately following the element name, and setting the element body to null with attribute values creates a self-closing element with attributes. Option A and D omit the @ attribute symbol, while Option C incorrectly uses semicolons instead of commas to separate key-value attribute pairs.",
+    "source": "Official practice exam Q40 (DEX401 student files)"
+  },
+  {
+    "id": "dataweave-types-coercion-and-formatting-q9",
+    "syllabusItem": "DataWeave Types, Coercion & Formatting",
+    "domain": "dw",
+    "question": "What is the correct way to format the decimal 20.3844 as a string to two decimal places?",
+    "options": [
+      "A) 20.3844 format( String: \".0#\" )",
+      "B) 20.3844 as String {format: \".0#\"}",
+      "C) 20.3844 as String ( {format: \".0#\"} )",
+      "D) 20.3844 {format: \".0#\" as String}"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "In DataWeave, type coercion uses the as operator followed by configuration parameters in curly braces, such as as String {format: \".0#\"}. Option A incorrectly calls format as a standalone function, Option C wraps parameters in parentheses, and Option D misplaces the target type inside the formatting schema.",
+    "source": "Official practice exam Q43 (DEX401 student files)"
+  },
+  {
+    "id": "database-connector-q5",
+    "syllabusItem": "Database Connector",
+    "domain": "conn",
+    "question": "What does a Database Insert return as the payload?",
+    "options": [
+      "A) A result with affectedRows (and generated keys if requested)",
+      "B) null",
+      "C) The inserted row as an object",
+      "D) An array of every row in the table"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Insert, Update and Delete return statement results such as affectedRows. Only Select returns rows.",
+    "source": "https://docs.mulesoft.com/db-connector/latest/"
+  },
+  {
+    "id": "database-connector-q6",
+    "syllabusItem": "Database Connector",
+    "domain": "conn",
+    "question": "Rows inserted into a table need to start a flow automatically. Which source do you use?",
+    "options": [
+      "A) VM Listener",
+      "B) Database On Table Row listener (with a watermark or ID column)",
+      "C) A Scheduler that polls the HTTP Listener",
+      "D) Database Select inside an HTTP flow"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "On Table Row polls the table. A watermark column, or an ID column, stops it picking up the same rows again. The exam's Processing Records section calls this a DB listener.",
+    "source": "https://docs.mulesoft.com/db-connector/latest/"
+  },
+  {
+    "id": "database-connector-q7",
+    "syllabusItem": "Database Connector",
+    "domain": "conn",
+    "question": "What payload is returned by an Anypoint Connector for Database's Select operation that does not match any rows in the database?",
+    "options": [
+      "A) false",
+      "B) null",
+      "C) An empty array",
+      "D) An exception"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "A Database Select operation always returns a collection (list of maps in Java, represented as a JSON array in DataWeave) representing the matched records. When no records match the query criteria, it returns an empty array [] rather than null or throwing an error.",
+    "source": "Official practice exam Q27 (DEX401 student files)"
+  },
+  {
+    "id": "database-connector-q8",
+    "syllabusItem": "Database Connector",
+    "domain": "conn",
+    "question": "Refer to the exhibits. In the payload of a POST request to this Mule application, a web client sends a new order record { \"oid\": \"100\", \"custId\": \"annie@acme.com\", \"status\": \"NEW ORDER\" }. In this Mule application, what value must be used in the Input Parameters field of the Database Insert operation to properly pass the order record values to the SQL statement?",
+    "code": "Flow Diagram:\ninsertToDB: Listener (HTTP: POST /order) -> Insert (Database)\n\nDatabase Insert Settings:\nSQL Query Text:\nINSERT INTO orders.ORDER (orderId, CustomerName, status, startDate) VALUES (:oid, :custId, :status, now() )\nInput Parameters: [ ]",
+    "options": [
+      "A) #[ { oid: payload.oid, custId: payload.custId, status: payload.status } ]",
+      "B) #[ [ payload.oid, payload.custId, payload.status ] ]",
+      "C) #[ { orderId: payload.oid, customerName: payload.custId, status: payload.status } ]",
+      "D) #[ inputParams: [ payload.oid, payload.custId, payload.status ] ]"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Parameterized queries use named parameters prefixed with colons (:oid, :custId, :status), which must match the exact keys of the object passed into the Input Parameters field. Option B uses an array instead of key-value pairs, Option C uses the database column names instead of the parameter names defined in the SQL string, and Option D is invalid syntax.",
+    "source": "Official practice exam Q28 (DEX401 student files)"
+  },
+  {
+    "id": "database-connector-q9",
+    "syllabusItem": "Database Connector",
+    "domain": "conn",
+    "question": "A flow contains a Database Select operation followed by an HTTP Request operation. The flow must combine and return data received from these two connector operations. What is a valid and idiomatic (used for its intended purpose) way to capture both payloads so the payload output from the second HTTP Request operation does not overwrite the payload output from the first Database Select operation?",
+    "options": [
+      "A) Put the Database Select operation in a Try scope configured with a transaction",
+      "B) Save the payload from the Database Select operation to a variable",
+      "C) Set the combinedPayloads attribute to true in the Database Select operation configuration",
+      "D) Put the Database Select operation inside a Cache scope"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Saving the Database Select payload to a target variable preserves the data in the event so that when the subsequent HTTP Request runs and replaces the message payload, both sets of data remain accessible for downstream combination. Options A and D are intended for transaction boundary and caching purposes rather than payload enrichment, while Option C is a fabricated attribute that does not exist on the Database connector.",
+    "source": "Official practice exam Q31 (DEX401 student files)"
+  },
+  {
+    "id": "deploying-to-cloudhub-q3",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "question": "On CloudHub 1.0, what should the HTTP Listener's host and port be?",
+    "options": [
+      "A) Host localhost and port 80",
+      "B) Any fixed port above 9000",
+      "C) Host 0.0.0.0 and port ${http.port}",
+      "D) Host the app's public URL and port 443"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "CloudHub sets http.port (8081) and maps the public URL to it. Binding to localhost would block outside traffic.",
+    "source": "https://docs.mulesoft.com/cloudhub/"
+  },
+  {
+    "id": "deploying-to-cloudhub-q4",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "question": "When deploying an application with an HTTP Listener to CloudHub 1.0, what should the port property in the HTTP Listener configuration be set to?",
+    "options": [
+      "A) 80",
+      "B) ${http.port}",
+      "C) 443",
+      "D) 9090"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "CloudHub dynamically provisions port 8081 for HTTP and injects it into ${http.port}. Hardcoding ports causes load-balancer mapping errors.",
+    "source": "CloudHub Overview | MuleSoft Documentation"
+  },
+  {
+    "id": "deploying-to-cloudhub-q5",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "question": "A deployment to CloudHub fails immediately with an error stating that the application domain is unavailable. What is the root cause of this failure?",
+    "options": [
+      "A) The runtime version specified is no longer supported",
+      "B) The selected worker size is too small",
+      "C) CloudHub application names must be globally unique within the target domain because they define the public URL (appname.region.cloudhub.io)",
+      "D) The user does not have permission to access Anypoint Exchange"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "CloudHub uses the application name to generate the public DNS hostname. If another organization or app has already taken that name in the region, the domain creation fails.",
+    "source": "CloudHub Overview | MuleSoft Documentation"
+  },
+  {
+    "id": "deploying-to-cloudhub-q6",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "question": "To what IP address must the HTTP Listener connection host be bound for CloudHub to route external inbound requests from its load balancer to the application worker?",
+    "options": [
+      "A) 0.0.0.0",
+      "B) 127.0.0.1",
+      "C) localhost",
+      "D) The public IP address of the worker"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Binding to 0.0.0.0 instructs Mule to listen on all network interfaces. Binding to localhost restricts traffic to the worker's internal loopback, blocking CloudHub's proxy.",
+    "source": "CloudHub Overview | MuleSoft Documentation"
+  },
+  {
+    "id": "deploying-to-cloudhub-q7",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "question": "A Mule application has a database connector with an external dependency on a JDBC driver. Which export option in Anypoint Studio must be selected when creating a deployable JAR file so that it executes on CloudHub without missing dependency errors?",
+    "options": [
+      "A) Attach project sources only",
+      "B) Export as lightweight POM",
+      "C) Export as Mule Domain project",
+      "D) Include project modules and dependencies"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Checking 'Include project modules and dependencies' packages all required third-party libraries (like JDBC drivers) into the deployable JAR so CloudHub can resolve them.",
+    "source": "Salesforce Certified MuleSoft Developer Practice Exam.pdf"
+  },
+  {
+    "id": "deploying-to-cloudhub-q8",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "question": "An application has a configuration file with http.port: '8081'. When deploying to CloudHub via Runtime Manager, the administrator specifies application property http.port=8090. What port value is used by the application at runtime?",
+    "options": [
+      "A) 8090, because runtime application properties take precedence over properties files",
+      "B) 8081, because property files override deployment arguments",
+      "C) Both 8081 and 8090 simultaneously",
+      "D) Deployment fails due to conflicting property declarations"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "System and runtime properties passed during deployment take precedence over property placeholders defined in local application property files.",
+    "source": "Configuring Properties | MuleSoft Documentation"
+  },
+  {
+    "id": "deploying-to-cloudhub-q9",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "question": "A Mule application has been deployed to CloudHub and now needs to be governed. IT will not allocate additional vCores for a new Mule application to act as an API proxy. What should be done to or with the Mule application to preserve the current vCore usage while still allowing the Mule application to be managed by API Manager?",
+    "options": [
+      "A) Upload the Mule application's JAR file to the API instance in API Manager",
+      "B) Deploy the Mule application behind a VPC and configure the VPC to connect to API Manager",
+      "C) Register the Mule application in Runtime Manager to connect to API Manager",
+      "D) Modify the Mule application to use autodiscovery to register with API Manager"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "API Autodiscovery connects the existing Mule runtime application directly to API Manager using an API ID and credentials, requiring zero additional vCores. Deploying an API proxy creates a separate Mule application that consumes additional vCores, which IT has restricted.",
+    "source": "Official practice exam Q57 (DEX401 student files)"
+  },
+  {
+    "id": "deploying-to-cloudhub-q10",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "question": "A Mule project contains a MySQL Database dependency. The project is exported from Anypoint Studio so it can be deployed to CloudHub. What export options create the smallest deployable archive that will successfully deploy to CloudHub?",
+    "code": "Anypoint Studio Export dialog with checkable options:\n- Attach project sources\n- Include project modules and dependencies",
+    "options": [
+      "A) Checkbox 1: [x] Attach project sources | Checkbox 2: [x] Include project modules and dependencies",
+      "B) Checkbox 1: [x] Attach project sources | Checkbox 2: [ ] Include project modules and dependencies",
+      "C) Checkbox 1: [ ] Attach project sources | Checkbox 2: [ ] Include project modules and dependencies",
+      "D) Checkbox 1: [ ] Attach project sources | Checkbox 2: [x] Include project modules and dependencies"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "To deploy successfully to CloudHub, the deployable jar must contain its modules and dependencies (such as the MySQL driver), but unchecking 'Attach project sources' excludes unnecessary raw source and development files, producing the smallest possible deployable archive. Omitting dependencies (Options B and C) causes deployment failure on CloudHub, and attaching sources (Option A) increases archive size unnecessarily.",
+    "source": "Official practice exam Q58 (DEX401 student files)"
+  },
+  {
+    "id": "deploying-to-cloudhub-q11",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "question": "A Mule application uses the ${http.port} property placeholder for its HTTP Listener port when it is deployed to CloudHub. What benefit does this Mule application configuration enable?",
+    "options": [
+      "A) Clients to VPN directly to the Mule application at the Mule application's configured HTTP port",
+      "B) CloudHub to automatically change the HTTP port to allow external clients to connect to the HTTP Listener",
+      "C) MuleSoft Support to troubleshoot the application by connecting directly to the HTTP Listener",
+      "D) CloudHub to automatically register the application with API Manager"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "When deploying to CloudHub, CloudHub dynamically assigns port 8081 for HTTP (or 8082 for HTTPS) behind its load balancer; configuring ${http.port} allows CloudHub to inject the required listener port automatically without code changes. Clients never connect directly via VPN using this property (Option A), and it has no relation to API Manager registration (Option D).",
+    "source": "Official practice exam Q59 (DEX401 student files)"
+  },
+  {
+    "id": "file-ftp-and-sftp-connectors-q4",
+    "syllabusItem": "File, FTP & SFTP Connectors",
+    "domain": "conn",
+    "question": "After a File Write, what is the payload?",
+    "options": [
+      "A) Unchanged: the same payload that was written",
+      "B) The file path",
+      "C) null",
+      "D) The file's attributes"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "File Write doesn't change the payload or attributes, so the flow carries on with the same data.",
+    "source": "https://docs.mulesoft.com/file-connector/latest/"
+  },
+  {
+    "id": "file-ftp-and-sftp-connectors-q5",
+    "syllabusItem": "File, FTP & SFTP Connectors",
+    "domain": "conn",
+    "question": "The On New or Updated File listener has watermarkEnabled=\"true\". Which files trigger the flow on later polls?",
+    "options": [
+      "A) Only files with the same name",
+      "B) Only files created or updated since the last poll",
+      "C) Only files bigger than the last one",
+      "D) Every file in the folder"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Watermarking picks only files that are new or changed since the previous poll. Without it, use auto delete or move-to.",
+    "source": "https://docs.mulesoft.com/file-connector/latest/file-on-new-file"
+  },
+  {
+    "id": "file-ftp-and-sftp-connectors-q6",
+    "syllabusItem": "File, FTP & SFTP Connectors",
+    "domain": "conn",
+    "question": "Refer to the exhibits. The /daily folder exists, is currently empty, and files can be read and written to this folder by Anypoint Studio. This Mule application is run in Anypoint Studio, and then a file named productUpdates.txt containing the text \"START\" is written to the /daily folder. What is in the /daily folder after the readUpdates flow completes for the first time?",
+    "code": "Flow Diagram: readDailyFile: [On New or Updated File /daily] -> [Set Payload \"Finished\"]\n\nOn New or Updated File Configuration:\nDirectory: /daily\nRecursive: Checked\nWatermark mode: DISABLED (Default)\nScheduling Strategy: Fixed Frequency (Frequency: 30 SECONDS)\nPost processing action:\nAuto delete: False (Default)\nMove to directory: /daily\nRename to: #[attributes.fileName as String ++ \".bak\"]\n\nXML:\n<flow name=\"readDailyFile\">\n  <file:listener doc:name=\"/daily\" directory=\"/daily\" moveToDirectory=\"/daily\" renameTo='#[attributes.fileName as String ++ \".bak\"]'>\n    <scheduling-strategy>\n      <fixed-frequency frequency=\"30\" timeUnit=\"SECONDS\" />\n    </scheduling-strategy>\n  </file:listener>\n  <set-payload value='#[\"Finished\"]' doc:name=\"'Finished'\" />\n</flow>",
+    "options": [
+      "A) A file named productUpdates.txt.bak containing the text \"START\"",
+      "B) A file named productUpdates.txt.bak containing the text \"FINISHED\"",
+      "C) A file named productUpdates.txt containing the text \"START\" A file named productUpdates.txt.bak containing the text \"FINISHED\"",
+      "D) A file named productUpdates.txt containing the text \"START\" A file named productUpdates.txt.bak containing the text \"START\""
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The File Listener's post-processing action moves and renames the source file within /daily to productUpdates.txt.bak, retaining its original written content ('START'). Setting the payload to 'Finished' inside the flow only modifies the Mule event payload in memory and does not overwrite the file on disk because no File Write operation is present.",
+    "source": "Official practice exam Q26 (DEX401 student files)"
+  },
+  {
+    "id": "file-ftp-and-sftp-connectors-q7",
+    "syllabusItem": "File, FTP & SFTP Connectors",
+    "domain": "conn",
+    "question": "Refer to the exhibits. When the flow executes, the now() function in the Transform Message component returns \"2024-08-26T13:32:10.64-07:00\". What is written to the records.csv file when the flow executes?",
+    "code": "Input Payload:\n{\n  \"transaction_id\": \"SS-4848-44KK-4SYQ\",\n  \"account_id\": \"KA-382-SKD44\",\n  \"name\": \"Max Mule\",\n  \"position\": \"sell\"\n}\n\nFlow Diagram:\nwriteRecords: Listener (HTTP: POST /records) -> Transform Message (Add write_date) -> Write (File: records.csv)\n\nXML:\n<flow name=\"writeRecords\">\n  <http:listener doc:name=\"HTTP: POST /records\" config-ref=\"HTTP_Listener_config\" path=\"/records\" allowedMethods=\"POST\"/>\n  <ee:transform doc:name=\"Add write_date\">\n    <ee:message>\n      <ee:set-payload><![CDATA[%dw 2.0\noutput application/json\n---\npayload ++ {\"write_date\": now()}]]></ee:set-payload>\n    </ee:message>\n  </ee:transform>\n  <file:write doc:name=\"File: records.csv\" path=\"file-store/records.csv\">\n    <file:content><![CDATA[#[payload]]]></file:content>\n  </file:write>\n</flow>",
+    "options": [
+      "A) { \"transaction_id\": \"SS-4848-44KK-4SYQ\", \"account_id\": \"KA-382-SKD44\", \"name\": \"Max Mule\", \"position\": \"sell\" }",
+      "B) { \"transaction_id\": \"SS-4848-44KK-4SYQ\", \"account_id\": \"KA-382-SKD44\", \"name\": \"Max Mule\", \"position\": \"sell\", \"write_date\": \"2024-08-26T13:32:10.64-07:00\" }",
+      "C) transaction_id, account_id, name, position, write_date \"SS-4848-44KK-4SYQ\",\"KA-382-SKD44\", \"Max Mule\", \"sell\", \"2024-08-26T13:32:10.64-07:00\"",
+      "D) transaction_id, account_id, name, position \"SS-4848-44KK-4SYQ\",\"KA-382-SKD44\", \"Max Mule\", \"sell\""
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Although the target file is named records.csv, the Transform Message sets its output MIME directive to output application/json, and File Write writes the raw event payload directly. Consequently, the content written to disk is the JSON-formatted string including the appended write_date field, not a CSV-formatted document.",
+    "source": "Official practice exam Q29 (DEX401 student files)"
+  },
+  {
+    "id": "first-successful-and-until-successful-q4",
+    "syllabusItem": "First Successful & Until Successful",
+    "domain": "route",
+    "question": "Until Successful has maxRetries=3 and the operation always fails. How many attempts in total?",
+    "options": [
+      "A) 4 (the first try plus 3 retries)",
+      "B) 1",
+      "C) 3",
+      "D) Unlimited"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "maxRetries counts retries after the first attempt. When they run out, it raises MULE:RETRY_EXHAUSTED.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/routers-landing-page"
+  },
+  {
+    "id": "first-successful-and-until-successful-q5",
+    "syllabusItem": "First Successful & Until Successful",
+    "domain": "route",
+    "question": "How does the First Successful router behave?",
+    "options": [
+      "A) It runs the first route only",
+      "B) It runs every route in parallel and keeps the fastest",
+      "C) It tries routes in order until one succeeds, and fails only if they all fail",
+      "D) It runs one route per event, in rotation"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "First Successful is sequential fallback. Round Robin rotates. Scatter-Gather runs routes in parallel.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/routers-landing-page"
+  },
+  {
+    "id": "flow-reference-vs-vm-connector-q3",
+    "syllabusItem": "Flow Reference vs VM Connector",
+    "domain": "struct",
+    "question": "What's the difference between VM Publish and VM Publish Consume?",
+    "options": [
+      "A) Only Publish Consume works across apps",
+      "B) They're the same; one is a legacy name",
+      "C) Publish waits for a reply. Publish Consume doesn't",
+      "D) Publish doesn't wait for a reply. Publish Consume waits for the listening flow's response"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Publish sends the message and carries on. Publish Consume blocks until the listening flow returns its result.",
+    "source": "https://docs.mulesoft.com/vm-connector/latest/"
+  },
+  {
+    "id": "flows-subflows-and-private-flows-q3",
+    "syllabusItem": "Flows, Subflows & Private Flows",
+    "domain": "struct",
+    "question": "Flow A calls subflow B with a Flow Reference. B fails and has no error handling of its own. Which error handler runs?",
+    "options": [
+      "A) Subflow B's error handler",
+      "B) None; the error is ignored",
+      "C) Mule's default handler, skipping A's",
+      "D) Flow A's error handler"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "A subflow can't have an error handler. It runs in the caller's context, so the error goes to A's handler.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/on-error-scope-concept"
+  },
+  {
+    "id": "flows-subflows-and-private-flows-q4",
+    "syllabusItem": "Flows, Subflows & Private Flows",
+    "domain": "struct",
+    "question": "Can a Flow Reference call a flow that starts with an HTTP Listener?",
+    "options": [
+      "A) No. Only subflows and private flows can be referenced",
+      "B) Only if the listener is disabled",
+      "C) Yes, but the request goes out over HTTP",
+      "D) Yes. The flow's processors run and its source is skipped"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "A Flow Reference runs any flow's processors with the current event. The event source doesn't take part.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/flowref-about"
+  },
+  {
+    "id": "flows-subflows-and-private-flows-q5",
+    "syllabusItem": "Flows, Subflows & Private Flows",
+    "domain": "struct",
+    "question": "Refer to the exhibits. The main flow contains an HTTP Request in the middle of the flow. The HTTP Listeners and HTTP Request use default configurations. After a web client submits a request to http://localhost:8081/order?color=red, what values are accessible to the Logger at the end of the main flow?",
+    "code": "Flow Diagram:\nmain flow: Listener (HTTP: GET /order) -> Set Payload (\"Order01\") -> Set Variable (quantity to 1) -> Request (HTTP: POST /child) -> Logger [highlighted]\nchild flow: Listener (HTTP: POST /child) -> Logger\n\nXML:\n<http:request method=\"POST\" doc:name=\"HTTP: POST /child\" url=\"http://localhost:8081/child\" />\n<logger level=\"INFO\" doc:name=\"Logger\" />",
+    "options": [
+      "A) payload quantity var",
+      "B) payload",
+      "C) payload color query param",
+      "D) payload color query param quantity var"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "An outbound HTTP Request operation replaces the event's payload and attributes with the HTTP response, wiping out the listener's original query parameters (color), but event variables (vars.quantity) persist across connector calls within the flow. Therefore, the Logger at the end of main can access the new response payload and quantity, but not the original query parameters.",
+    "source": "Official practice exam Q16 (DEX401 student files)"
+  },
+  {
+    "id": "flows-subflows-and-private-flows-q6",
+    "syllabusItem": "Flows, Subflows & Private Flows",
+    "domain": "struct",
+    "question": "Refer to the exhibits. The main flow contains an HTTP Request. The HTTP Listeners and HTTP Request use default configurations. A web client sends a GET request to the main flow's HTTP Listener that includes a modelName query parameter. What value(s) are accessible in the child flow?",
+    "code": "Flow Diagram:\nmain flow: Listener (HTTP GET /planes) -> Set Payload (\"Plane Service History\") -> Set Variable (planeModel) -> Request (POST HTTP /child)\nchild flow: Listener (HTTP POST /child) -> Logger\n\nXML:\n<http:request method=\"POST\" doc:name=\"POST HTTP /child\" url=\"http://localhost:8081/child\" />",
+    "options": [
+      "A) The payload The modelName query param",
+      "B) The payload The planeModel var",
+      "C) The payload",
+      "D) The payload The modelName query param The planeModel var"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Because the main flow invokes the child flow over HTTP via an HTTP Request component, it initiates a brand-new HTTP request that sends only the payload and default headers, without forwarding flow variables or query parameters from the main flow. Thus, only the HTTP request payload is received and accessible in the child flow.",
+    "source": "Official practice exam Q18 (DEX401 student files)"
+  },
+  {
+    "id": "flows-subflows-and-private-flows-q7",
+    "syllabusItem": "Flows, Subflows & Private Flows",
+    "domain": "struct",
+    "question": "Refer to the exhibits. The main flow contains a Flow Reference for the child flow. After a web client submits a request to http://localhost:8081/order?color=red, what values are accessible in the child flow?",
+    "code": "Flow Diagram:\nmain flow: Listener (HTTP: GET /order) -> Set Payload (\"Order01\") -> Set Variable (quantity to 1) -> Flow Reference (child)\nchild flow: Source (empty) -> Logger",
+    "options": [
+      "A) payload quantity var color query param",
+      "B) payload",
+      "C) payload color query param",
+      "D) payload quantity var"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Unlike an HTTP Request, a Flow Reference passes the entire in-flight Mule event in memory to the referenced flow, including the message (payload and attributes like color query param) and all variables (quantity). Consequently, the child flow has access to the payload, the quantity variable, and the color query parameter.",
+    "source": "Official practice exam Q19 (DEX401 student files)"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-q5",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "question": "How many iterations does For Each run?",
+    "code": "payload = [1, 2, 3, 4, 5]\nFor Each   batchSize = 2",
+    "options": [
+      "A) 3, with payloads [1,2], [3,4] and [5]",
+      "B) 5, one per element",
+      "C) 2, because the last element is dropped",
+      "D) 1, with the whole array"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "batchSize splits the collection into groups of that size. The docs' example: 200 elements with a batch size of 50 gives 4 batches.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/for-each-scope-concept"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-q6",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "question": "What does vars.counter hold during the third iteration of a For Each?",
+    "options": [
+      "A) 2",
+      "B) 3",
+      "C) The size of the collection",
+      "D) 0"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "The counter variable (counterVariableName, default counter) starts at 1 and counts iterations.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/for-each-scope-concept"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-q7",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "question": "For Each processes [\"a\", \"b\", \"c\"]. Processing \"b\" throws an error, and nothing inside the scope handles it. What happens to \"c\"?",
+    "options": [
+      "A) It's processed, and the error is raised at the end",
+      "B) It's skipped and the error is ignored",
+      "C) It isn't processed. For Each stops and the error handler runs",
+      "D) It's retried once"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The docs say that when an element throws, For Each stops processing the collection and invokes the error handler.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/for-each-scope-concept"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-q8",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "question": "What's the payload after a Parallel For Each that multiplied each of [1, 2, 3] by 10?",
+    "options": [
+      "A) A collection of the output messages, one per element",
+      "B) null",
+      "C) 30, the last result",
+      "D) [1, 2, 3], the original collection"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Unlike For Each, Parallel For Each outputs the collection of results from each route.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/for-each-scope-concept"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-q9",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "question": "The payload is JSON {\"topics\": [...]}. How do you make For Each iterate the topics?",
+    "options": [
+      "A) Wrap it in a Batch Job",
+      "B) Set batchSize to the array length",
+      "C) Convert the payload to XML first",
+      "D) Set its Collection field to #[payload.topics]"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "For non-Java collections such as JSON, the Collection field takes a DataWeave expression that selects the array.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/for-each-scope-concept"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-q10",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "question": "Refer to the exhibits. In this Mule application files are written from inside a For Each scope. What is written to the file system when the flow executes, and what payload is returned in the response to the web client?",
+    "code": "Flow Diagram:\nmain: Listener (HTTP: GET) -> Set Payload (Set to object) -> For Each [batchSize=\"2\"] (Write: File: data/account)\n\nXML:\n<flow name=\"main\">\n  <http:listener doc:name=\"HTTP: GET\" config-ref=\"HTTP_Listener_config\" path=\"/\" />\n  <set-payload value='#[output application/json\nvar objects = {\n  \"account\": {\n    \"accountID\": \"4829ADJ-4833\",\n    \"name\": \"Mary Loo\",\n    \"balance\": 48191.48\n  },\n  \"account\": {\n    \"accountID\": \"4382AJJ-4833\",\n    \"name\": \"Lauren Flork\",\n    \"balance\": 1391.48\n  },\n  \"account\": {\n    \"accountID\": \"KJ6FF8-4833\",\n    \"name\": \"Lak Li\",\n    \"balance\": 282.48\n  }\n}\n---\nobjects]' doc:name=\"Set to object\" />\n  <foreach doc:name=\"For Each\" batchSize=\"2\">\n    <file:write doc:name=\"File: data/account\" path='#[\"data/account-\" ++ random()]'>\n      <file:content><![CDATA[#[output application/json --- payload]]]></file:content>\n    </file:write>\n  </foreach>\n</flow>",
+    "options": [
+      "A) One file is written with an error message The response payload is the error message",
+      "B) Two files are created, each containing a different array of one or two account objects The response payload is a JSON formatted object of account objects that is created in the Set Payload transformer",
+      "C) Two files are created, each containing a different object of one or two account objects The response payload is a JSON formatted array of two objects, where each object is a duplicate copy of the object of account objects written to each file",
+      "D) Three files are created, one for each account object The response payload is a success message without any account objects"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "With 3 accounts and batchSize=\"2\", For Each partitions the collection into two iterations (one array of 2 accounts and a second array of the remaining 1 account), creating two separate files. When For Each finishes, it automatically restores the event payload to the original input object created by Set Payload, so the HTTP client receives the original JSON object rather than an error or an array.",
+    "source": "Official practice exam Q32 (DEX401 student files)"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-q11",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "question": "Refer to the exhibits. The Set Payload transformer in the For Each scope and the Set Payload transformer in the Batch Job scope's Batch Step scope each contain a DataWeave expression to sleep (pause processing) for the number of milliseconds in the current payload. The Batch Job scope's block size is set to 1. In what order are the payloads logged in the For Each scope and in the Batch Step scope?",
+    "code": "Flow Diagram:\nforEach-vs-Batch: Listener -> Set Payload () -> For Each [Set Payload (Wait for \"payload\" milliseconds) -> Logger (payload)] -> Set Payload () -> Batch_Job (Process Records: Batch_Step [Set Payload (Wait for \"payload\" milliseconds) -> Logger (payload)])\n\nBatch_Job Settings Dialog:\nName: Batch_Job\nMax Failed Records: 0\nScheduling Strategy: ORDERED_SEQUENTIAL (Default)\nBatch Block Size: 1",
+    "options": [
+      "A) For Each scope: 100, 200, 1000, 2000 Batch Step scope: 4000, 40, 3000, 300",
+      "B) For Each scope: 2000, 200, 1000, 100 Batch Step scope: 4000, 40, 3000, 300",
+      "C) For Each scope: 100, 200, 1000, 2000 Batch Step scope: 40, 300, 3000, 4000",
+      "D) For Each scope: 2000, 200, 1000, 100 Batch Step scope: 40, 300, 3000, 4000"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "The For Each scope executes items sequentially one after another in order of the input array (2000, 200, 1000, 100), regardless of sleep time. In contrast, Batch Job steps process record blocks concurrently across multiple threads, so shorter sleep durations finish and log first (40, 300, 3000, 4000).",
+    "source": "Official practice exam Q36 (DEX401 student files)"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-q12",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "question": "Refer to the exhibit. What can be added to the flow to persist data across different flow executions?",
+    "code": "Flow Diagram:\nmain: Listener (HTTP: POST /) -> Request (HTTP: POST /service/history) -> Set Variable (Set data to payload)",
+    "options": [
+      "A) Session variables",
+      "B) Properties of the Mule runtime flow object",
+      "C) Properties of the Mule runtime app object",
+      "D) Key-value pairs in the ObjectStore"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Flow variables only exist for the lifecycle of a single Mule event, so storing key-value pairs in an Object Store is required to persist data across distinct flow executions. Session variables were eliminated in Mule 4 (Option A), and runtime flow or app objects do not have configurable properties for custom event data persistence (Options B and C).",
+    "source": "Official practice exam Q37 (DEX401 student files)"
+  },
+  {
+    "id": "global-elements-and-project-structure-q2",
+    "syllabusItem": "Global Elements & Project Structure",
+    "domain": "struct",
+    "question": "Where in a Studio project does a DataWeave module go so you can import it?",
+    "options": [
+      "A) src/main/mule",
+      "B) src/test/resources",
+      "C) src/main/resources (for example src/main/resources/modules/MyMod.dwl)",
+      "D) The project root next to pom.xml"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "DataWeave files on the classpath live in src/main/resources. Import with the package path, as in import * from modules::MyMod.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dataweave-create-module"
+  },
+  {
+    "id": "global-elements-and-project-structure-q3",
+    "syllabusItem": "Global Elements & Project Structure",
+    "domain": "struct",
+    "question": "Refer to the exhibits. The Mule application has multiple HTTP Listeners contained in various configuration XML files. Each HTTP Listener is configured with the same host and with the port number, path, and operation shown in its display name. What is the minimum number of global elements that must be defined to support all these HTTP Listeners?",
+    "code": "Four HTTP Listeners across configuration XML files:\n1. reservations.xml: Listener (HTTP:9000 PUT /reservation) -> Logger\n2. reservations.xml: Listener (HTTP:6000 DELETE /reservation) -> Logger\n3. carReturns.xml: Listener (HTTP:6000 POST /carReturn) -> Logger\n4. loyaltyInfo.xml: Listener (HTTP:9000 GET /loyaltyInfo) -> Logger",
+    "options": [
+      "A) 1",
+      "B) 2",
+      "C) 3",
+      "D) 4"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "An HTTP Listener configuration global element defines a host and port combination, and listeners sharing the same port can reuse the same config regardless of path or HTTP method. Since the four listeners use only two distinct ports (6000 and 9000), a minimum of 2 global HTTP Listener configurations are required.",
+    "source": "Official practice exam Q17 (DEX401 student files)"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-q4",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "question": "A flow has no error handler, and the app's Configuration sets a global error handler as the default. Which handles the flow's errors?",
+    "options": [
+      "A) The listener",
+      "B) The global error handler",
+      "C) Nothing; the error is swallowed",
+      "D) Mule's built-in default handler"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "A default error handler set in Configuration replaces Mule's built-in default for every flow that has no handler of its own.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/mule-error-concept"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-q5",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "question": "A flow uses Error Mapping on an HTTP Request to remap HTTP:NOT_FOUND to APP:ACCOUNT_NOT_FOUND. What response is returned to the web client when the request fails with 404?",
+    "code": "<flow name=\"main\">\n  <http:listener path=\"/acc\" config-ref=\"HTTP_Config\"/>\n  <http:request method=\"GET\" url=\"http://api.internal/accounts/1\">\n    <error-mapping sourceType=\"HTTP:NOT_FOUND\" targetType=\"APP:ACCOUNT_NOT_FOUND\"/>\n  </http:request>\n  <set-payload value=\"OK\"/>\n  <error-handler>\n    <on-error-propagate type=\"HTTP:NOT_FOUND\">\n      <set-payload value=\"HTTP Error\"/>\n    </on-error-propagate>\n    <on-error-continue type=\"APP:ACCOUNT_NOT_FOUND\">\n      <set-payload value=\"Custom Account Error\"/>\n    </on-error-continue>\n  </error-handler>\n</flow>",
+    "options": [
+      "A) HTTP 500 with payload 'HTTP Error'",
+      "B) HTTP 500 with the default error description",
+      "C) HTTP 200 with payload 'Custom Account Error'",
+      "D) HTTP 404 with payload 'Not Found'"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The error-mapping changes the error type to APP:ACCOUNT_NOT_FOUND. The first handler (HTTP:NOT_FOUND) does not match, but the second handler matches. Because it is On Error Continue, it returns HTTP 200 with 'Custom Account Error'.",
+    "source": "Salesforce Certified MuleSoft Developer Practice Exam.pdf"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-q6",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "question": "A flow evaluates an incoming order. Which XML snippet correctly uses Raise Error to throw a custom business error?",
+    "options": [
+      "A) <raise-error type=\"ORDER:INVALID_AMOUNT\" description=\"Amount must be greater than zero\"/>",
+      "B) <raise-error errorType=\"MULE:INVALID_ORDER\" message=\"Invalid order\"/>",
+      "C) <raise-error type=\"INVALID_AMOUNT\" />",
+      "D) <raise-error namespace=\"ORDER\" id=\"INVALID_AMOUNT\" />"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The Raise Error component specifies type in [NAMESPACE]:[IDENTIFIER] format and an optional description attribute. Core namespaces like MULE cannot be used.",
+    "source": "Mule Errors | MuleSoft Documentation"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-q7",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "question": "An application defines a global error handler named 'myAppGlobalHandler'. How is this handler configured to handle errors for all flows in the application that do not have their own error handler?",
+    "options": [
+      "A) By importing myAppGlobalHandler into pom.xml",
+      "B) By naming the handler 'default'",
+      "C) By adding a Flow Reference to myAppGlobalHandler in every flow",
+      "D) By setting defaultErrorHandler-ref=\"myAppGlobalHandler\" in the application's global <configuration> element"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "The global <configuration defaultErrorHandler-ref=\"...\"> element sets the default error handler for all flows lacking an explicit error handler.",
+    "source": "On-Error Components | MuleSoft Documentation"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-q8",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "question": "Can a developer configure a Raise Error component with type='MULE:CONNECTIVITY' to simulate a connectivity failure?",
+    "options": [
+      "A) Yes, any error type can be thrown by Raise Error",
+      "B) No, because MULE is a reserved namespace and custom errors must use a custom namespace (such as APP:CONNECTIVITY)",
+      "C) Yes, provided the description is left blank",
+      "D) No, because Raise Error only supports the ANY type"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "MuleSoft reserves core namespaces including MULE. Custom errors thrown via Raise Error must define a custom namespace (e.g., APP, ORDER).",
+    "source": "Mule Errors | MuleSoft Documentation"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-q9",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "question": "What is returned to the HTTP client when the Validation component throws a VALIDATION:NOT_NULL error?",
+    "code": "<flow name=\"main\">\n  <http:listener path=\"/validate\" config-ref=\"HTTP_Config\"/>\n  <validation:is-not-null value=\"#[payload]\" message=\"Missing payload\"/>\n  <set-payload value=\"Success\"/>\n  <error-handler>\n    <on-error-propagate type=\"ANY\">\n      <set-payload value=\"Caught by Any\"/>\n    </on-error-propagate>\n    <on-error-continue type=\"VALIDATION:NOT_NULL\">\n      <set-payload value=\"Caught by Validation\"/>\n    </on-error-continue>\n  </error-handler>\n</flow>",
+    "options": [
+      "A) HTTP 500 with default error response body 'Missing payload'",
+      "B) HTTP 200 with payload 'Caught by Validation'",
+      "C) HTTP 500 with payload 'Caught by Any'",
+      "D) HTTP 200 with payload 'Success'"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Error handler scopes evaluate top-to-bottom. The first scope matches ANY error. Because it is On Error Propagate, it rethrows to the listener, returning HTTP 500 with error.description ('Missing payload').",
+    "source": "On-Error Components | MuleSoft Documentation"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-q10",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "question": "A Mule application contains a global error handler configured to catch any errors. Where must the global error handler be specified so that it catches all errors from flows that do not have their own error handlers?",
+    "options": [
+      "A) In a configuration properties file",
+      "B) In a pom.xml file",
+      "C) In the mule-artifact.json file",
+      "D) In a global element"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "To apply a global error handler to all flows that do not define their own, it must be referenced in a global <configuration> element via the defaultErrorHandler-ref attribute. Properties files, pom.xml, and mule-artifact.json cannot configure runtime flow error handling.",
+    "source": "Official practice exam Q49 (DEX401 student files)"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-q11",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "question": "Refer to the exhibits. The Mule application does NOT define any global error handlers. The Validation component in the private flow throws an error. What response message is returned to a client request to the main flow's HTTP Listener?",
+    "code": "Flow Diagrams:\nmain flow: Listener (HTTP: GET /) -> Flow Reference (private) -> Set Payload (\"Success - main flow\"); Error handling: On Error Continue [Set Payload (\"Error - main flow\")]\nprivate flow: Source (empty) -> Is number (payload); Error handling: On Error Continue [Set Payload (\"Error - private flow\")]\n\nXML:\n<flow name=\"main\">\n  <http:listener doc:name=\"HTTP: GET /\" config-ref=\"HTTP_Listener_config\" path=\"/\" />\n  <flow-ref doc:name=\"private\" name=\"private\" />\n  <set-payload value=\"Success - main flow\" doc:name=\"'Success - main flow'\" />\n  <error-handler>\n    <on-error-continue enableNotifications=\"true\" logException=\"true\" doc:name=\"On Error Continue\">\n      <set-payload value=\"Error - main flow\" doc:name=\"'Error - main flow'\" />\n    </on-error-continue>\n  </error-handler>\n</flow>\n<flow name=\"private\">\n  <validation:is-number numberType=\"INTEGER\" doc:name=\"payload\" value=\"#[payload]\" message=\"Validation Error\" />\n  <error-handler>\n    <on-error-continue enableNotifications=\"true\" logException=\"true\" doc:name=\"On Error Continue\">\n      <set-payload value=\"Error - private flow\" doc:name=\"'Error - private flow'\" />\n    </on-error-continue>\n  </error-handler>\n</flow>",
+    "options": [
+      "A) \"Error - main flow\"",
+      "B) \"Success - main flow\"",
+      "C) \"Error - private flow\"",
+      "D) \"Validation Error\""
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "When the Validation component throws an error in private, its On Error Continue handler catches the error and marks the execution as successful, returning control to main. Because private completed successfully from main's perspective, main continues to its next processor, setting the final response payload to \"Success - main flow\".",
+    "source": "Official practice exam Q50 (DEX401 student files)"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-q12",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "question": "Refer to the exhibits.The Mule application does NOT define any global error handlers. The main flow is configured with three error handlers. A web client submits a request to the HTTP Listener and the HTTP Request throws an HTTP:NOT_FOUND error. What response message is returned?",
+    "code": "Flow Diagram & Error Mapping:\nmain flow: Listener (HTTP: GET /) -> Request (HTTP: GET [suspicious link removed]) -> Set Payload (\"Success - main flow\")\nHTTP Request Error Mapping: sourceType=\"HTTP:NOT_FOUND\" map to targetType=\"APP:API_RESOURCE_NOT_FOUND\"\nError handling (top-to-bottom):\n1. On Error Propagate (type: HTTP:NOT_FOUND) -> Set Payload (\"HTTP: NOT FOUND\")\n2. On Error Continue (type: APP:API_RESOURCE_NOT_FOUND) -> Set Payload (\"APP: API RESOURCE NOT FOUND\")\n3. On Error Continue (when: #[true]) -> Set Payload (\"Other error\")\n\nXML:\n<http:listener-config name=\"HTTP_Listener_config\" doc:name=\"HTTP Listener config\">\n  <http:listener-connection host=\"0.0.0.0\" port=\"8081\" />\n</http:listener-config>\n<flow name=\"main\">\n  <http:listener doc:name=\"HTTP: GET /\" config-ref=\"HTTP_Listener_config\" path=\"/\" />\n  <http:request method=\"GET\" doc:name=\"HTTP: GET acme.com/virgin\" url=\"http://acme.com/virgin\">\n    <error-mapping sourceType=\"HTTP:NOT_FOUND\" targetType=\"APP:API_RESOURCE_NOT_FOUND\" />\n  </http:request>\n  <set-payload value=\"Success - main flow\" doc:name=\"'Success - main flow'\" />\n</flow>",
+    "options": [
+      "A) \"HTTP: NOT FOUND\"",
+      "B) \"Other error\"",
+      "C) \"APP: API RESOURCE NOT FOUND\"",
+      "D) \"Success - main flow\""
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The HTTP Request's error mapping explicitly remaps the incoming HTTP:NOT_FOUND error into APP:API_RESOURCE_NOT_FOUND. When evaluating error handlers top-to-bottom, the first handler (HTTP:NOT_FOUND) no longer matches, so the second handler (APP:API_RESOURCE_NOT_FOUND) matches and returns \"APP: API RESOURCE NOT FOUND\".",
+    "source": "Official practice exam Q53 (DEX401 student files)"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-q2",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "question": "You build an API without APIkit. How do you return 201 from the HTTP Listener?",
+    "options": [
+      "A) Set the listener's response Status code, for example from a variable: #[vars.httpStatus]",
+      "B) Add a Logger with level 201",
+      "C) Set the payload to 201",
+      "D) Raise an error of type HTTP:CREATED"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The listener's response section sets the status code and headers, often from a variable such as httpStatus.",
+    "source": "https://docs.mulesoft.com/http-connector/latest/http-listener-ref"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-q3",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "question": "Two listeners share one HTTP Listener config. One has path /api/*, the other /api/orders. A request to /api/orders arrives. Which flow handles it?",
+    "options": [
+      "A) Both flows",
+      "B) Neither; the app fails to deploy",
+      "C) The /api/orders flow, because the more specific path wins",
+      "D) The /api/* flow, because wildcards win"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The listener matches the most specific path first. The wildcard catches only what nothing more specific matches.",
+    "source": "https://docs.mulesoft.com/http-connector/latest/http-listener-ref"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-q4",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "question": "A flow is configured with an HTTP Listener. How can a developer configure the flow so that it returns HTTP status code 201 Created to the caller upon successful execution?",
+    "options": [
+      "A) Set a variable httpStatus to 201 and configure the listener response Status code field as #[vars.httpStatus default 200]",
+      "B) Use a Set Payload component with value '201'",
+      "C) Throw a custom error of type HTTP:CREATED",
+      "D) Add a Logger with category='STATUS_201'"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "HTTP Listeners configure their response status code in the Responses section, where #[vars.httpStatus default 200] dynamically reads a flow variable.",
+    "source": "HTTP Connector 1.12 | MuleSoft Documentation"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-q5",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "question": "An application contains three flows. Flow 1 listens on path '/orders', Flow 2 listens on path '/customers', and Flow 3 listens on path '/inventory'. All three run on host 0.0.0.0 and port 8081. What is the minimum number of global HTTP Listener configurations required?",
+    "options": [
+      "A) 3 global configurations, one per flow",
+      "B) 1 global configuration shared by all three listeners",
+      "C) 2 global configurations, because only two listeners can share a port",
+      "D) 0 configurations, because HTTP Listeners do not use global elements"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "A global HTTP Listener config defines host and port. Multiple listeners in different flows can share the exact same global config as long as their individual endpoint paths are distinct.",
+    "source": "Salesforce Certified MuleSoft Developer Practice Exam.pdf"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-q6",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "question": "An application has two HTTP Listeners sharing the same port. Listener A has path '/api/v1/orders/{id}', and Listener B has path '/api/v1/*'. A client sends a GET request to '/api/v1/orders/123'. Which listener processes the request?",
+    "options": [
+      "A) Both listeners process the request in parallel",
+      "B) Listener B, because wildcard paths take precedence",
+      "C) Listener A, because the HTTP connector resolves requests to the most specific matching path",
+      "D) Neither listener; the application throws a duplicate routing exception"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The HTTP Connector uses longest-prefix / most-specific matching, routing '/api/v1/orders/123' to '/api/v1/orders/{id}' rather than the generic wildcard '/api/v1/*'.",
+    "source": "HTTP Connector 1.12 | MuleSoft Documentation"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-q7",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "question": "What does the Logger output when a client sends a GET request to http://localhost:8081/greet?user=Max?",
+    "code": "<flow name=\"greetFlow\">\n  <http:listener path=\"/greet\" config-ref=\"HTTP_Listener_config\" allowedMethods=\"GET\"/>\n  <set-payload value=\"#[attributes.queryParams.user]\"/>\n  <logger message=\"#[payload ++ ' logged in']\" level=\"INFO\"/>\n</flow>",
+    "options": [
+      "A) 'null logged in'",
+      "B) 'attributes.queryParams.user logged in'",
+      "C) 'user logged in'",
+      "D) 'Max logged in'"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "The HTTP Listener parses query parameters into attributes.queryParams. Set Payload assigns 'Max' to the payload, so the Logger concatenates 'Max logged in'.",
+    "source": "HTTP Connector 1.12 | MuleSoft Documentation"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-q8",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "question": "An HTTP Listener is configured with path '/items' and allowedMethods='POST, PUT'. A client sends a GET request to http://localhost:8081/items. What response does the client receive?",
+    "options": [
+      "A) HTTP 405 Method Not Allowed",
+      "B) HTTP 400 Bad Request",
+      "C) HTTP 404 Not Found",
+      "D) HTTP 200 OK with an empty body"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "When an HTTP Listener defines allowedMethods and a client requests an unlisted HTTP method for that existing path, the listener automatically responds with HTTP 405 Method Not Allowed.",
+    "source": "HTTP Connector 1.12 | MuleSoft Documentation"
+  },
+  {
+    "id": "http-methods-and-status-codes-q2",
+    "syllabusItem": "HTTP Methods & Status Codes",
+    "domain": "net",
+    "question": "Which HTTP method should fully replace an existing resource, and is idempotent?",
+    "options": [
+      "A) POST",
+      "B) GET",
+      "C) PATCH",
+      "D) PUT"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "PUT replaces the whole resource, and repeating it has the same effect. POST creates and isn't idempotent. PATCH updates part of a resource.",
+    "source": "https://raml.org/developers/raml-200-tutorial"
+  },
+  {
+    "id": "http-methods-and-status-codes-q3",
+    "syllabusItem": "HTTP Methods & Status Codes",
+    "domain": "net",
+    "question": "A client calls with a valid token but lacks permission for the resource. Which status code fits?",
+    "options": [
+      "A) 400 Bad Request",
+      "B) 404 Not Found",
+      "C) 403 Forbidden",
+      "D) 401 Unauthorized"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "401 means the client isn't authenticated. 403 means it is authenticated but not allowed.",
+    "source": "https://raml.org/developers/raml-200-tutorial"
+  },
+  {
+    "id": "http-request-connector-q4",
+    "syllabusItem": "HTTP Request Connector",
+    "domain": "conn",
+    "question": "An HTTP Request gets a 404 back and nothing else is configured. What happens?",
+    "options": [
+      "A) It raises HTTP:NOT_FOUND",
+      "B) The request is retried 3 times",
+      "C) The flow returns 404 to its own caller automatically",
+      "D) The payload becomes the 404 body and the flow continues"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "By default the response validator accepts only 2xx codes. Anything else raises a matching HTTP error type.",
+    "source": "https://docs.mulesoft.com/http-connector/latest/"
+  },
+  {
+    "id": "http-request-connector-q5",
+    "syllabusItem": "HTTP Request Connector",
+    "domain": "conn",
+    "question": "How do you stop an HTTP Request raising an error on 404 so that the flow can inspect the status?",
+    "options": [
+      "A) Turn on followRedirects",
+      "B) Set the response validator's success status codes to include 404 (for example 200..499)",
+      "C) Add a Logger before the request",
+      "D) Set the target to statusCode"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Widen the success status codes. The flow then gets the 404 response and can check attributes.statusCode.",
+    "source": "https://docs.mulesoft.com/http-connector/latest/"
+  },
+  {
+    "id": "http-request-connector-q6",
+    "syllabusItem": "HTTP Request Connector",
+    "domain": "conn",
+    "question": "Refer to the exhibits. The main flow of this Mule application uses an HTTP connector operation and two JMS connector operations. The Mule application is run and starts successfully, and then a local web client sends a request to http://localhost:8081/. What payload is then returned to the web client from the Mule application?",
+    "code": "Flow Diagrams:\nmain flow: Listener (HTTP: GET /) -> Request (HTTP: POST /data) -> Publish consume (JMS: num1) -> Publish (JMS: num2) -> Set Payload (payload + 1)\nhttp flow: Listener (HTTP: POST /data) -> Set Payload (1)\njms1 flow: Listener (JMS: num1) -> Set Payload (payload + 1)\njms2 flow: Listener (JMS: num2) -> Set Payload (payload + 1)\n\nXML (main flow):\n<flow name=\"main\">\n  <http:listener doc:name=\"HTTP: GET /\" config-ref=\"HTTP_Listener_config\" path=\"/\" />\n  <http:request method=\"POST\" doc:name=\"HTTP: POST /data\" url=\"http://localhost:8081/data\"/>\n  <jms:publish-consume doc:name=\"JMS: num1\" config-ref=\"JMS_Config\" destination=\"num1\"/>\n  <jms:publish doc:name=\"JMS: num2\" config-ref=\"JMS_Config\" destination=\"num2\"/>\n  <set-payload value=\"#[payload + 1]\" doc:name=\"payload + 1\" />\n</flow>",
+    "options": [
+      "A) 1",
+      "B) 2",
+      "C) 3",
+      "D) 4"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The HTTP Request calls the http flow, which returns a payload of 1. Next, JMS Publish Consume sends 1 to num1, which increments it to 2 and synchronously returns 2 to main. JMS Publish then sends 2 to num2 asynchronously (one-way fire-and-forget), leaving the payload in main as 2, which the final Set Payload increments by 1 to return 3.",
+    "source": "Official practice exam Q30 (DEX401 student files)"
+  },
+  {
+    "id": "jms-and-salesforce-connectors-q4",
+    "syllabusItem": "JMS & Salesforce Connectors",
+    "domain": "conn",
+    "question": "What payload is returned to the web client when a request is sent to the HTTP Listener?",
+    "code": "<flow name=\"main\">\n  <http:listener path=\"/order\" config-ref=\"HTTP_Config\"/>\n  <set-payload value=\"#[10]\"/>\n  <jms:publish config-ref=\"JMS_Config\" destination=\"orders\"/>\n  <set-payload value=\"#[payload + 5]\"/>\n</flow>\n<flow name=\"jmsOrderProcess\">\n  <jms:listener config-ref=\"JMS_Config\" destination=\"orders\"/>\n  <set-payload value=\"#[100]\"/>\n</flow>",
+    "options": [
+      "A) 100",
+      "B) 15",
+      "C) 105",
+      "D) 10"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "The JMS Publish operation is one-way and asynchronous (fire-and-forget), so the main flow does not wait for a response and keeps its payload of 10. The subsequent Set Payload adds 5, returning 15.",
+    "source": "JMS Connector 2.0 | MuleSoft Documentation"
+  },
+  {
+    "id": "jms-and-salesforce-connectors-q5",
+    "syllabusItem": "JMS & Salesforce Connectors",
+    "domain": "conn",
+    "question": "What payload is returned to the web client after the flow completes?",
+    "code": "<flow name=\"main\">\n  <http:listener path=\"/calc\" config-ref=\"HTTP_Config\"/>\n  <set-payload value=\"#[10]\"/>\n  <jms:publish-consume config-ref=\"JMS_Config\" destination=\"calculator\"/>\n  <set-payload value=\"#[payload + 5]\"/>\n</flow>\n<flow name=\"worker\">\n  <jms:listener config-ref=\"JMS_Config\" destination=\"calculator\"/>\n  <set-payload value=\"#[payload * 2]\"/>\n</flow>",
+    "options": [
+      "A) 15",
+      "B) 20",
+      "C) 25",
+      "D) 10"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "JMS Publish-Consume sends the message (10) and synchronously blocks until worker returns the response (20). The final Set Payload adds 5 to 20, resulting in 25.",
+    "source": "Salesforce Certified MuleSoft Developer Practice Exam.pdf"
+  },
+  {
+    "id": "jms-and-salesforce-connectors-q6",
+    "syllabusItem": "JMS & Salesforce Connectors",
+    "domain": "conn",
+    "question": "A flow queries Salesforce using the Salesforce Connector Select / Query operation: SELECT Id, Name FROM Account WHERE BillingState = 'CA'. What data type is returned as the event payload?",
+    "code": "<salesforce:query config-ref=\"Salesforce_Config\">\n  <salesforce:salesforce-query><![CDATA[SELECT Id, Name FROM Account WHERE BillingState = 'CA']]></salesforce:salesforce-query>\n</salesforce:query>",
+    "options": [
+      "A) An Array (collection) of Account record objects",
+      "B) A single JSON object representing the first record",
+      "C) A String containing raw CSV rows",
+      "D) A single XML document with an Account root element"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The Salesforce Query operation always returns a collection (list) of record maps, even if only zero or one records match the criteria.",
+    "source": "Salesforce Connector 12.1 | MuleSoft Documentation"
+  },
+  {
+    "id": "jms-and-salesforce-connectors-q7",
+    "syllabusItem": "JMS & Salesforce Connectors",
+    "domain": "conn",
+    "question": "A flow uses the Salesforce Connector Create operation to insert a list of Contact records into Salesforce. What payload structure is returned by the operation?",
+    "code": "<salesforce:create type=\"Contact\" config-ref=\"Salesforce_Config\"/>",
+    "options": [
+      "A) The original input list of Contact records",
+      "B) A single integer count representing total inserted rows",
+      "C) An empty payload (null)",
+      "D) A collection of SaveResult objects containing success flags, error messages, and generated record IDs"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "The Salesforce Create operation returns an array of SaveResult objects, where each object indicates whether the record insertion succeeded and provides the generated ID or error details.",
+    "source": "Salesforce Connector 12.1 | MuleSoft Documentation"
+  },
+  {
+    "id": "jms-and-salesforce-connectors-q8",
+    "syllabusItem": "JMS & Salesforce Connectors",
+    "domain": "conn",
+    "question": "Which parameter configuration on the Salesforce Query operation prevents SOQL injection when filtering by an input parameter?",
+    "options": [
+      "A) Concatenating the value directly into the query string: #['SELECT Id FROM Account WHERE Name = \"' ++ payload.name ++ '\"']",
+      "B) Using a named parameter placeholder (:accName) in the query and defining parameters as #[{accName: payload.name}]",
+      "C) Storing the query in a properties file with property placeholder ${sf.query}",
+      "D) Setting the input parameter as an HTTP query parameter in the Salesforce connection"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Named parameter placeholders prefixed with a colon (:accName) bound through the parameters attribute prevent SOQL injection.",
+    "source": "Salesforce Connector 12.1 | MuleSoft Documentation"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-q4",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "question": "What level does a Logger use if you don't set one?",
+    "options": [
+      "A) WARN",
+      "B) ERROR",
+      "C) INFO",
+      "D) DEBUG"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Logger defaults to INFO. Change levels per package in log4j2.xml or in Runtime Manager.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/logger-component-reference"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-q5",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "question": "If a developer adds a Logger component to a flow and does not explicitly configure the level attribute, what level is used by default?",
+    "code": "<logger message=\"Processing order\" doc:name=\"Logger\"/>",
+    "options": [
+      "A) DEBUG",
+      "B) WARN",
+      "C) INFO",
+      "D) ERROR"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The Mule Logger component defaults to the INFO logging level when the level attribute is omitted.",
+    "source": "Logger Component | MuleSoft Documentation"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-q6",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "question": "What message is written to the console log when this flow executes?",
+    "code": "<flow name=\"logFlow\">\n  <scheduler><scheduling-strategy><fixed-frequency/></scheduling-strategy></scheduler>\n  <set-payload value=\"#[{ status: 'COMPLETE', code: 200 }]\"/>\n  <logger level=\"INFO\" message=\"#['Status is: ' ++ payload.status]\"/>\n</flow>",
+    "options": [
+      "A) Status is: COMPLETE",
+      "B) Status is: { status: 'COMPLETE', code: 200 }",
+      "C) Status is: payload.status",
+      "D) Status is: 200"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The expression evaluates payload.status to 'COMPLETE' and concatenates it to 'Status is: ', writing 'Status is: COMPLETE' to the log.",
+    "source": "Logger Component | MuleSoft Documentation"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-q7",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "question": "Which file in a standard Mule application project is used to configure loggers, custom categories, appenders, and logging thresholds?",
+    "options": [
+      "A) mule-artifact.json",
+      "B) pom.xml",
+      "C) global.xml",
+      "D) src/main/resources/log4j2.xml"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Mule uses the Log4j 2 framework, configured in src/main/resources/log4j2.xml, to specify log appenders, categories, and levels.",
+    "source": "Logger Component | MuleSoft Documentation"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-q8",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "question": "Inside a DataWeave script, which function can be used to log an intermediate value or expression result to the console without interrupting or changing the transformation output?",
+    "options": [
+      "A) print()",
+      "B) log()",
+      "C) write()",
+      "D) debug()"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "The dw::Core log(prefix, value) function outputs the value to the system log in application/dw format and returns the target value unmodified.",
+    "source": "Core (dw::Core) | MuleSoft Documentation"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-q9",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "question": "Which Anypoint Platform capability provides built-in visual dashboards for application metrics, CPU and memory utilization, message throughput, and response times across environments?",
+    "options": [
+      "A) Runtime Fabric",
+      "B) Design Center",
+      "C) Anypoint Monitoring",
+      "D) Anypoint Exchange"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Anypoint Monitoring provides operational metrics, customizable dashboards, log search, and alerts for Mule applications deployed across CloudHub and hybrid runtimes.",
+    "source": "exam-guide-outline.txt"
+  },
+  {
+    "id": "maven-and-dependencies-q2",
+    "syllabusItem": "Maven & Dependencies",
+    "domain": "struct",
+    "question": "Which file lists a Mule project's connector and module dependencies?",
+    "options": [
+      "A) log4j2.xml",
+      "B) pom.xml",
+      "C) global.xml",
+      "D) mule-artifact.json"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Mule 4 projects are Maven projects, and connectors are dependencies in pom.xml. mule-artifact.json holds the app descriptor, such as the minimum Mule version.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/mmp-concept"
+  },
+  {
+    "id": "mocking-service-and-publishing-to-exchange-q2",
+    "syllabusItem": "Mocking Service & Publishing to Exchange",
+    "domain": "design",
+    "question": "An API spec in Design Center has no implementation yet. How can a consumer try it?",
+    "options": [
+      "A) Apply a Rate Limiting policy",
+      "B) Turn on the mocking service, which returns the examples defined in the spec",
+      "C) Deploy an empty Mule app to CloudHub",
+      "D) Generate a connector with REST Connect"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "The mocking service answers with the RAML examples, so consumers can test the design before it's built.",
+    "source": "https://docs.mulesoft.com/exchange/"
+  },
+  {
+    "id": "mocking-service-and-publishing-to-exchange-q3",
+    "syllabusItem": "Mocking Service & Publishing to Exchange",
+    "domain": "design",
+    "question": "What happens when you publish a RAML API spec to Exchange?",
+    "options": [
+      "A) API Manager applies policies to it automatically",
+      "B) Its mocking service is permanently disabled",
+      "C) It becomes a discoverable asset, and REST Connect generates a connector for Mule apps",
+      "D) It's deployed to CloudHub automatically"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Publishing makes the spec reusable. REST Connect turns RAML specs into connectors that Studio can use.",
+    "source": "https://docs.mulesoft.com/exchange/"
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-q5",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "question": "What does the HTTP caller get?",
+    "code": "Flow (HTTP Listener, default response settings)\n  HTTP Request -> fails\n  Error handling: On Error Propagate\n    Set Payload \"sorry\"",
+    "options": [
+      "A) 200 with an empty body",
+      "B) 200 with \"sorry\"",
+      "C) 500 with \"sorry\"",
+      "D) 500, with the error description as the body (the listener's default error response)"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "A propagated error makes the listener send its error response. By default that's 500 with error.description as the body, not the handler's payload.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/on-error-scope-concept"
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-q6",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "question": "Two On-Error scopes are in this order: On Error Continue (type ANY), then On Error Propagate (type VALIDATION:NOT_NULL). A VALIDATION:NOT_NULL error happens. Which one runs?",
+    "options": [
+      "A) Neither; ANY must come last or the app won't deploy",
+      "B) Both, in order",
+      "C) The On Error Continue (ANY), because it matches first",
+      "D) The On Error Propagate, because it's more specific"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Handlers are checked in order, and ANY matches everything. Put specific types before ANY.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/on-error-scope-concept"
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-q7",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "question": "What are the defaults for logException and enableNotifications on an On-Error component?",
+    "options": [
+      "A) Both false",
+      "B) Both true",
+      "C) logException true, enableNotifications false",
+      "D) logException false, enableNotifications true"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "By default, On-Error components log the error at ERROR level and fire an ExceptionNotification.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/on-error-scope-concept"
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-q8",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "question": "Refer to the exhibits. A web client makes an HTTP GET request to the flow's HTTP Listener. The Validation component then throws an error with the message \"Validate - Payload is an Integer\". What response message is returned to the web client?",
+    "code": "Flow Diagram & Global Settings:\nmain flow: Listener (HTTP: GET /) -> Set Payload (\"Success - Begin main flow\") -> Is number (payload) -> Set Payload (\"Success - End main flow\"); Error handling: On Error Propagate [Set Payload (\"Error - main flow\")]\nglobalErrorHandler: On Error Continue [Set Payload (\"Global Error Handler\")]\nGlobal Element Properties: Configuration: Default Error Handler: globalErrorHandler\n\nXML:\n<configuration doc:name=\"Configuration\" defaultErrorHandler-ref=\"globalErrorHandler\" />\n<error-handler name=\"globalErrorHandler\">\n  <on-error-continue enableNotifications=\"true\" logException=\"true\" doc:name=\"On Error Continue\">\n    <set-payload value=\"Global Error Handler\" doc:name=\"'Global Error Handler'\" />\n  </on-error-continue>\n</error-handler>\n<http:listener-config name=\"HTTP_Listener_config\" doc:name=\"HTTP Listener config\">\n  <http:listener-connection host=\"0.0.0.0\" port=\"8081\" />\n</http:listener-config>\n<flow name=\"main\">\n  <http:listener doc:name=\"HTTP: GET /\" config-ref=\"HTTP_Listener_config\" path=\"/\" />\n  <set-payload value=\"Success - Begin main flow\" doc:name=\"'Success - Begin main flow'\" />\n  <validation:is-number numberType=\"INTEGER\" doc:name=\"payload\" value=\"#[payload]\" message=\"Validate - Payload is an Integer\" />\n  <set-payload value=\"Success - End main flow\" doc:name=\"'Success - End main flow'\" />\n  <error-handler>\n    <on-error-propagate enableNotifications=\"true\" logException=\"true\" doc:name=\"On Error Propagate\">\n      <set-payload value=\"Error - main flow\" doc:name=\"'Error - main flow'\" />\n    </on-error-propagate>\n  </error-handler>\n</flow>",
+    "options": [
+      "A) \"Error - main flow\"",
+      "B) \"Success - Begin main flow\"",
+      "C) \"Success - End main flow\"",
+      "D) \"Validate - Payload is an Integer\""
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Flow-level error handlers take precedence over the global default error handler, so main's On Error Propagate scope executes. Because On Error Propagate rethrows the error to the HTTP Listener, the listener uses its default error response which returns an HTTP 500 with error.description (\"Validate - Payload is an Integer\") rather than the handler's modified payload.",
+    "source": "Official practice exam Q51 (DEX401 student files)"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-q3",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "question": "How does a client app get credentials for an API that uses Client ID Enforcement?",
+    "options": [
+      "A) It requests access to the API in Exchange, which creates a contract and gives it a client ID and secret",
+      "B) It creates a user in Runtime Manager",
+      "C) It reads them from the RAML",
+      "D) It calls the API without credentials first"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Access requests (contracts) in Exchange give the client its ID and secret. SLA tiers can need approval.",
+    "source": "https://docs.mulesoft.com/api-manager/latest/"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-q4",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "question": "A Rate Limiting – SLA-based policy has tiers Gold (100/min) and Free (10/min). What sets the limit for a client?",
+    "options": [
+      "A) The client's IP address",
+      "B) The tier on the client app's contract",
+      "C) The order the policies are applied in",
+      "D) A header the client chooses"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "SLA-based policies read the client ID, find its contract and apply that tier's limits.",
+    "source": "https://docs.mulesoft.com/api-manager/latest/"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-q5",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "question": "How does an external client application obtain client credentials (client_id and client_secret) to invoke an API protected by a Client ID Enforcement policy?",
+    "options": [
+      "A) By registering a client application in Anypoint Exchange and requesting access to the API instance",
+      "B) By reading the credentials directly from the published RAML definition",
+      "C) By calling the API with an HTTP POST to /login",
+      "D) By extracting the credentials from the CloudHub deployment log"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Consuming developers register an application in Anypoint Exchange and submit an access request (creating a contract) to receive a client_id and client_secret.",
+    "source": "API Manager 2.x | MuleSoft Documentation"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-q6",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "question": "An API is protected by a Rate Limiting - SLA based policy with an SLA tier allowing 50 requests per minute. A client application sends its 51st request in a 60-second window. What response code does the client receive?",
+    "options": [
+      "A) HTTP 401 Unauthorized",
+      "B) HTTP 429 Too Many Requests",
+      "C) HTTP 403 Forbidden",
+      "D) HTTP 503 Service Unavailable"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "When an application exceeds the request quota assigned to its SLA tier contract, the Rate Limiting policy rejects the request with HTTP 429 Too Many Requests.",
+    "source": "Using API Policies for Security and Governance in MuleSoft API Manager"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-q7",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "question": "A client application submits a request with client_id and client_secret headers to an API with Client ID Enforcement, but the provided client_secret is invalid. What HTTP status code is returned?",
+    "options": [
+      "A) HTTP 400 Bad Request",
+      "B) HTTP 403 Forbidden",
+      "C) HTTP 401 Unauthorized",
+      "D) HTTP 404 Not Found"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Client ID Enforcement verifies identity. Invalid or missing credentials fail authentication, resulting in HTTP 401 Unauthorized.",
+    "source": "Using API Policies for Security and Governance in MuleSoft API Manager"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-q8",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "question": "An API administrator configures a Rate Limiting - SLA based policy in API Manager. What must be updated in the API's RAML specification so client applications pass required credentials?",
+    "options": [
+      "A) Add basic authentication security scheme in the root RAML",
+      "B) Define a new /sla resource endpoint",
+      "C) Change the baseUri parameter to include the client_id",
+      "D) Declare client_id and client_secret as required headers (e.g. using a trait) on secured methods"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Enforcing SLA-based policies requires client identification headers; the RAML contract should document and require client_id and client_secret headers.",
+    "source": "Salesforce Certified MuleSoft Developer Practice Exam.pdf"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-q9",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "question": "What is the primary difference in behavior between the Rate Limiting policy and the Spike Control policy in API Manager?",
+    "options": [
+      "A) Rate Limiting applies only to RAML APIs, whereas Spike Control applies only to SOAP APIs",
+      "B) Rate Limiting rejects calls over the quota with 429, whereas Spike Control can queue and retry excess requests briefly to smooth bursts",
+      "C) Rate Limiting requires SLA tiers, whereas Spike Control cannot be applied with an API Gateway",
+      "D) Rate Limiting encrypts payloads, whereas Spike Control blocks IP addresses"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Rate Limiting enforces a strict quota over a window and rejects excess traffic with 429. Spike Control protects backends from sudden traffic spikes by smoothing traffic through queuing.",
+    "source": "Using API Policies for Security and Governance in MuleSoft API Manager"
+  },
+  {
+    "id": "properties-and-secure-properties-q2",
+    "syllabusItem": "Properties & Secure Properties",
+    "domain": "struct",
+    "question": "How do you reference an encrypted value db.password from a Secure Configuration Properties file?",
+    "options": [
+      "A) ${secure::db.password}",
+      "B) #[secure.db.password]",
+      "C) p('secure.db.password')",
+      "D) ${db.password}"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Secure properties use the secure:: prefix. The encrypted value sits in the file wrapped as ![...].",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/secure-configuration-properties"
+  },
+  {
+    "id": "properties-and-secure-properties-q3",
+    "syllabusItem": "Properties & Secure Properties",
+    "domain": "struct",
+    "question": "config.yaml sets http.port: 8081, and the app is deployed with the runtime property http.port=8082. Which port does it use?",
+    "options": [
+      "A) 8081",
+      "B) 8082",
+      "C) Both",
+      "D) The deployment fails because of the conflict"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Runtime properties (set in Runtime Manager, for example) override values from properties files.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/configuring-properties"
+  },
+  {
+    "id": "properties-and-secure-properties-q4",
+    "syllabusItem": "Properties & Secure Properties",
+    "domain": "struct",
+    "question": "Refer to the exhibits. This Mule application has an HTTP Request that is configured with hardcoded values. To change this, the Mule application is configured to use a properties file named config.yaml. To what valid expression can the HTTP Request host value be set so that the value is no longer hardcoded?",
+    "code": "Anypoint Studio HTTP_Request_config settings:\nHost: mu.learn.mulesoft.com\nPort: 80\n\nProperties file (config.yaml):\ntraining:\n  host: \"mu.learn.mulesoft.com\"\n  port: \"80\"\n  basepath: \"/\"\n  protocol: \"HTTP\"",
+    "options": [
+      "A) ${training:host}",
+      "B) #[training.host]",
+      "C) ${training.host}",
+      "D) #[training:host]"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "In Mule configuration XML, external properties loaded from YAML files are resolved using property placeholder syntax with dot notation, written as ${training.host}. Colons are not used as key separators in placeholder expressions, and #[...] is used for DataWeave evaluation rather than property placeholder resolution.",
+    "source": "Official practice exam Q20 (DEX401 student files)"
+  },
+  {
+    "id": "properties-and-secure-properties-q5",
+    "syllabusItem": "Properties & Secure Properties",
+    "domain": "struct",
+    "question": "To avoid hard-coding values, a flow uses some property placeholders and the corresponding values are stored in a configuration file. Where does the configuration file's location need to be specified in the Mule application?",
+    "options": [
+      "A) A flow attribute",
+      "B) The pom.xml file",
+      "C) A global element",
+      "D) The mule-artifact.json file"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Configuration properties files are declared in Mule applications via a global <configuration-properties> element (typically placed in a global configuration file). They cannot be specified at the individual flow level, in pom.xml, or in mule-artifact.json.",
+    "source": "Official practice exam Q21 (DEX401 student files)"
+  },
+  {
+    "id": "raml-basics-resources-methods-and-parameters-q3",
+    "syllabusItem": "RAML Basics: Resources, Methods & Parameters",
+    "domain": "design",
+    "question": "In RAML 1.0, how do you make the query parameter limit optional?",
+    "options": [
+      "A) Put it under uriParameters",
+      "B) Use the optional trait",
+      "C) Write it as limit?: or set required: false",
+      "D) Add a default response"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "In RAML 1.0, a property name ending in ? is optional. So is one with required: false. Query parameters are required by default.",
+    "source": "https://raml.org/developers/raml-200-tutorial"
+  },
+  {
+    "id": "raml-basics-resources-methods-and-parameters-q4",
+    "syllabusItem": "RAML Basics: Resources, Methods & Parameters",
+    "domain": "design",
+    "question": "How do you model the items that belong to one order in RAML?",
+    "options": [
+      "A) A separate top-level resource: /orderItems/{orderId}{itemId}",
+      "B) A query parameter: /items?order=all",
+      "C) A nested resource: /orders/{orderId}/items",
+      "D) A request header that holds the order ID"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Nested resources show that one resource belongs to another. The URI parameter identifies the parent.",
+    "source": "https://raml.org/developers/raml-200-tutorial"
+  },
+  {
+    "id": "raml-basics-resources-methods-and-parameters-q5",
+    "syllabusItem": "RAML Basics: Resources, Methods & Parameters",
+    "domain": "design",
+    "question": "A RAML specification is defined to manage customers with a unique identifier for each customer record. What URI does MuleSoft recommend to uniquely access the customer identified with the unique ID 1234?",
+    "options": [
+      "A) /customers?operation=get&custid=1234",
+      "B) /customers/1234",
+      "C) /customers/custid=1234",
+      "D) /customers?custid=true&custid=1234"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "In RESTful API design, URI parameters (such as /customers/1234) are used to uniquely identify a specific resource entity. Query parameters (as in /customers?custid=1234) should only be used to filter, sort, or paginate collections, not to identify a resource.",
+    "source": "Official practice exam Q5 (DEX401 student files)"
+  },
+  {
+    "id": "raml-basics-resources-methods-and-parameters-q6",
+    "syllabusItem": "RAML Basics: Resources, Methods & Parameters",
+    "domain": "design",
+    "question": "Refer to the exhibit. This RAML file generates an error. What needs to be done to make this valid RAML?",
+    "code": "1. #%RAML 1.0\n2. version: v1\n3. title: American Flights API\n4.\n5. /flights:\n6.   get:\n7.\n8.   /{flight_id}:\n9.\n10. get:",
+    "options": [
+      "A) Indent the get method under the {flight_id} resource",
+      "B) Remove the blank line on row 7",
+      "C) Enclose the {flight_id} resource in parentheses () instead of curly braces {}",
+      "D) Outdent the {flight_id} resource"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "In RAML, methods must be nested and indented under their corresponding resource path; on line 10, get: is not indented under /{flight_id}:. Removing blank lines or changing curly braces does not fix YAML indentation hierarchy, and outdenting the resource does not resolve the unindented method.",
+    "source": "Official practice exam Q6 (DEX401 student files)"
+  },
+  {
+    "id": "raml-basics-resources-methods-and-parameters-q7",
+    "syllabusItem": "RAML Basics: Resources, Methods & Parameters",
+    "domain": "design",
+    "question": "A RAML example fragment named BankAccountsExample.raml is placed in the examples folder in an API specification project. What is the correct syntax to reference the fragment?",
+    "options": [
+      "A) examples: !include BankAccountsExample.raml",
+      "B) examples: #import BankAccountsExample.raml",
+      "C) examples: !include examples/BankAccountsExample.raml",
+      "D) examples: #import examples/BankAccountsExample.raml"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "RAML uses the !include tag followed by the relative file path from the referencing file, which is examples/BankAccountsExample.raml. Option A lacks the folder path, while Options B and D incorrectly use #import, which is invalid RAML syntax.",
+    "source": "Official practice exam Q7 (DEX401 student files)"
+  },
+  {
+    "id": "raml-basics-resources-methods-and-parameters-q8",
+    "syllabusItem": "RAML Basics: Resources, Methods & Parameters",
+    "domain": "design",
+    "question": "Refer to the exhibit. A shopping API contains a method to look up store details by department. According to this RAML specification, what is a valid URL for a web client to submit a GET request for details about the pharmacy department at the store with storeId 23? /stores: post: get: /{storeId}: get: queryParameters: department: store_id:",
+    "code": "/stores:\n    post:\n    get:\n    /{storeId}:\n        get:\n            queryParameters:\n                department:\n                store_id:",
+    "options": [
+      "A) /stores/23?store_id=23&department=\"pharmacy\"",
+      "B) /stores/{23}?store_id=23&department=\"pharmacy”",
+      "C) /stores/${23}?store_id=23&department=\"pharmacy\"",
+      "D) /stores/${23}/store_id=23&department=\"pharmacy”"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The URI parameter {storeId} is replaced directly with the literal identifier value 23, followed by query parameters formatted as ?key=value&key2=value2. Options B, C, and D mistakenly retain curly braces or shell/expression interpolation syntax ({23} or ${23}) in the URL path.",
+    "source": "Official practice exam Q8 (DEX401 student files)"
+  },
+  {
+    "id": "raml-basics-resources-methods-and-parameters-q9",
+    "syllabusItem": "RAML Basics: Resources, Methods & Parameters",
+    "domain": "design",
+    "question": "Refer to the exhibit. The RAML file defines a method to create users. What is the correct way to create a user in a web client?",
+    "code": "#%RAML 1.0\ntitle: ACME Insurance API\n\n/users:\n  post:\n    headers:\n      username: string\n      password: string\n    body:\n      application/json:",
+    "options": [
+      "A) Method: POST | Request URL: http://localhost:8081/api/users | Headers: Content-Type: application/json, username: max, password: mule",
+      "B) Method: POST | Request URL: http://localhost:8081/api/users?username=max&password=mule | Headers: Content-Type: application/json",
+      "C) Method: POST | Request URL: http://localhost:8081/api/users/max/mule | Headers: Content-Type: application/json",
+      "D) Method: POST | Request URL: http://localhost:8081/api/users?username=headers&password=headers | Headers: Content-Type: application/json, username: username:max, password: password:mule"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The RAML specification defines username and password under the headers node of the POST method, so they must be sent as HTTP request headers to /users. Options B and C incorrectly send the credentials as query parameters and URI path segments, while Option D sets incorrect header keys and values.",
+    "source": "Official practice exam Q9 (DEX401 student files)"
+  },
+  {
+    "id": "raml-types-traits-resource-types-and-libraries-q2",
+    "syllabusItem": "RAML Types, Traits, Resource Types & Libraries",
+    "domain": "design",
+    "question": "Several resources share the same GET and POST pattern (a collection). Which RAML feature avoids repeating it?",
+    "options": [
+      "A) A trait",
+      "B) A securityScheme",
+      "C) A library annotation",
+      "D) A resourceType"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "A resourceType is a template for a whole resource, such as a collection. A trait reuses pieces at the method level.",
+    "source": "https://raml.org/developers/raml-200-tutorial"
+  },
+  {
+    "id": "raml-types-traits-resource-types-and-libraries-q3",
+    "syllabusItem": "RAML Types, Traits, Resource Types & Libraries",
+    "domain": "design",
+    "question": "Which RAML feature lets you put types, traits and resourceTypes in a separate file and reuse them in several APIs?",
+    "options": [
+      "A) A library (uses:)",
+      "B) A fragment named example",
+      "C) An overlay that changes the base URI",
+      "D) A securityScheme"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Libraries group reusable declarations, and you bring them in with uses:. Exchange can share them as API fragments.",
+    "source": "https://raml.org/developers/raml-200-tutorial"
+  },
+  {
+    "id": "scatter-gather-q4",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "question": "After this Scatter-Gather, what is vars.var3?",
+    "code": "Set Variable var3 = \"x\"\nScatter-Gather\n  route 0: Set Variable var3 = \"apple\"\n  route 1: Set Variable var3 = \"banana\"\n  route 2: Logger",
+    "options": [
+      "A) \"apple\", from the first route",
+      "B) \"banana\", from the last route",
+      "C) \"x\"",
+      "D) A list of the values routes 0 and 1 set"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "The docs say that when several routes change the same variable, the value after aggregation is a list of what those routes set.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scatter-gather-concept"
+  },
+  {
+    "id": "scatter-gather-q5",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "question": "A Scatter-Gather has only one route. What happens?",
+    "options": [
+      "A) It works, but logs a warning",
+      "B) It runs the route twice",
+      "C) It runs like a Flow Reference",
+      "D) The app throws an exception and doesn't start"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "You need at least two routes. With fewer, the app throws an exception and doesn't start.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scatter-gather-concept"
+  },
+  {
+    "id": "scatter-gather-q6",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "question": "Route 0 raises APP:MYERROR and route 1 sets the payload to \"apple\". In the COMPOSITE_ROUTING handler, what does error.errorMessage.payload.results['1'].payload return?",
+    "options": [
+      "A) The original payload",
+      "B) null",
+      "C) APP:MYERROR",
+      "D) \"apple\""
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "results holds the events from successful routes, keyed by route index. failures holds the errors.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scatter-gather-concept"
+  },
+  {
+    "id": "scatter-gather-q7",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "question": "One route wraps its work in a Try with On Error Continue, and that work fails. What does the Scatter-Gather do?",
+    "options": [
+      "A) Throws MULE:COMPOSITE_ROUTING",
+      "B) Completes successfully. That route counts as succeeded, with the handler's result",
+      "C) Retries the route",
+      "D) Drops that route from the output"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "On Error Continue inside a route's Try makes the route succeed, so the component aggregates normally.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scatter-gather-concept"
+  },
+  {
+    "id": "scatter-gather-q8",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "question": "A Scatter-Gather processes three separate HTTP requests. Each request returns a Mule event with a JSON payload. What is the final output of the Scatter-Gather?",
+    "options": [
+      "A) An array of three JSON payload objects",
+      "B) An array of three Mule event objects",
+      "C) An object containing three Mule event objects",
+      "D) An object containing three JSON payload objects"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Scatter-Gather aggregates the outputs from all of its processing routes into an object containing index-keyed Mule event objects (e.g., {\"0\": route0Event, \"1\": route1Event, \"2\": route2Event}). Each entry retains the route's full Mule event (message, payload, and attributes), not just a plain JSON payload or array.",
+    "source": "Official practice exam Q45 (DEX401 student files)"
+  },
+  {
+    "id": "scatter-gather-q9",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "question": "An event contains a payload that is an array of objects. How is the event routed in a Scatter-Gather?",
+    "options": [
+      "A) The entire event is sent to each route and processed sequentially",
+      "B) The entire event is sent to each route and processed in parallel",
+      "C) The event is split and events with different smaller payloads are routed and processed in parallel",
+      "D) The event is split and events with different smaller payloads are routed and processed sequentially"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "The Scatter-Gather router always clones and sends a reference to the entire input Mule event to each configured route, processing all routes in parallel. It does not split arrays across routes (as For Each or Batch Job do) nor does it process routes sequentially.",
+    "source": "Official practice exam Q48 (DEX401 student files)"
+  },
+  {
+    "id": "scheduler-fixed-frequency-and-cron-q4",
+    "syllabusItem": "Scheduler: Fixed Frequency & Cron",
+    "domain": "conn",
+    "question": "A Scheduler uses Fixed Frequency and you don't set the frequency. How often does it run?",
+    "options": [
+      "A) Never; frequency is required",
+      "B) Every 60 seconds",
+      "C) Once a day",
+      "D) Every 1000 milliseconds"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "The fixed-frequency default is 1000 ms. Set frequency and timeUnit for anything else, or use a cron expression.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scheduler-concept"
+  },
+  {
+    "id": "scheduler-fixed-frequency-and-cron-q5",
+    "syllabusItem": "Scheduler: Fixed Frequency & Cron",
+    "domain": "conn",
+    "question": "A Mule app runs in a cluster of 2 nodes. Where does its Scheduler fire?",
+    "options": [
+      "A) Only on the primary node",
+      "B) Nowhere; schedulers are disabled in clusters",
+      "C) On both nodes",
+      "D) On a random node each time"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "In a cluster, schedulers run only on the primary node, so the job doesn't run twice.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scheduler-concept"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-q4",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "question": "Which port does the Anypoint Studio debugger use by default?",
+    "options": [
+      "A) 5005",
+      "B) 8082",
+      "C) 6666",
+      "D) 8081"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The Studio debugger connects on port 6666 by default. 8081 is the usual HTTP listener port.",
+    "source": "https://docs.mulesoft.com/studio/latest/debugger-concept"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-q5",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "question": "You're at a breakpoint. Which button runs to the next breakpoint?",
+    "options": [
+      "A) Stop debugging",
+      "B) Resume",
+      "C) Step into",
+      "D) Next processor"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Next processor runs one step. Resume carries on until the next breakpoint or the end of the flow.",
+    "source": "https://docs.mulesoft.com/studio/latest/debugger-concept"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-q6",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "question": "What is the default TCP port that Anypoint Studio uses to communicate with the embedded Mule runtime debugger?",
+    "options": [
+      "A) 8081",
+      "B) 5005",
+      "C) 6666",
+      "D) 7777"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Anypoint Studio's Mule debugger listens on localhost port 6666 by default.",
+    "source": "Debug Mule Applications with the Anypoint Studio Debugger | MuleSoft Documentation"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-q7",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "question": "Execution is currently paused at the breakpoint on the Set Variable component. What are the values of payload and vars.count in the Debugger Mule Event pane at this exact moment?",
+    "code": "<flow name=\"debugFlow\">\n  <http:listener path=\"/test\" config-ref=\"HTTP_Config\"/>\n  <set-payload value=\"#['Original']\"/>\n  <!-- BREAKPOINT HERE -->\n  <set-variable variableName=\"count\" value=\"#[5]\"/>\n  <set-payload value=\"#['Modified']\"/>\n</flow>",
+    "options": [
+      "A) payload is 'Modified' and vars.count is 5",
+      "B) payload is 'Original' and vars.count does not exist (null)",
+      "C) payload is 'Original' and vars.count is 5",
+      "D) payload is null and vars.count does not exist (null)"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Breakpoints pause execution immediately BEFORE the processor executes. Therefore, Set Variable has not yet executed, leaving vars.count undefined, while payload is 'Original'.",
+    "source": "Pause and Inspect Your Flow with Breakpoints | MuleSoft Documentation"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-q8",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "question": "While paused at a breakpoint in Anypoint Studio, which action runs the application until it hits the next breakpoint or finishes the flow execution?",
+    "options": [
+      "A) Next Processor (F6)",
+      "B) Step Into (F5)",
+      "C) Terminate Session",
+      "D) Resume (F8)"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Resume (F8) continues execution uninterrupted until another breakpoint is encountered or the thread completes.",
+    "source": "Debug Mule Applications with the Anypoint Studio Debugger | MuleSoft Documentation"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-q9",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "question": "How can a developer inspect the evaluated result of a complex DataWeave expression against the current Mule event while paused at a breakpoint without changing the project code?",
+    "options": [
+      "A) Open the Evaluate DataWeave Expression window in the Debugger and enter the expression",
+      "B) Add a Transform Message component, save the file, and hot-reload",
+      "C) View the application console log in Runtime Manager",
+      "D) Print the variable to log4j2.xml"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The Evaluate DataWeave Expression dialog in the Mule Debugger allows evaluating expressions against the live, paused event in memory.",
+    "source": "Debug Mule Applications with the Anypoint Studio Debugger | MuleSoft Documentation"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-q10",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "question": "A developer wants execution to pause at a breakpoint only when the incoming payload contains an orderId equal to 'ORD-999'. How can this be accomplished in Studio?",
+    "options": [
+      "A) Wrap the processor in a Choice router",
+      "B) Right-click the breakpoint, enable 'Conditional', and write the expression #[payload.orderId == 'ORD-999']",
+      "C) Add a Filter processor immediately before the breakpoint",
+      "D) Set maxFailedRecords to ORD-999 in the Debugger preferences"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Anypoint Studio supports conditional breakpoints, where execution only pauses if the DataWeave boolean expression evaluates to true.",
+    "source": "Pause and Inspect Your Flow with Breakpoints | MuleSoft Documentation"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-q11",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "question": "Refer to the exhibit. This error occurs when a Mule project is imported into and run in Anypoint Studio. The Mule project has a dependency that is not in a MuleSoft Maven repository, but the Mule project successfully ran on the original computer where the Mule project was developed. What is the next step to fix the error and get the project to run successfully?",
+    "code": "Maven Build Error Console Output:\n[WARNING] The POM for com.mulesoft.training:mock-servers:jar:1.1.2 is missing, no dependency information available\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD FAILURE\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time: 0.253 s\n[INFO] Finished at: 2018-06-14T10:52:39-07:00\n[INFO] Final Memory: 190M/867M\n[INFO] ------------------------------------------------------------------------\n[ERROR] Failed to execute goal on project app-server: Could not resolve dependencies for project com.mycompany:app-server:mule-application:1.0.0-SNAPSHOT: Failure to find com.mulesoft.training:mock-servers:jar:1.1.2 in https://repository.mulesoft.org/nexus-ee/content/repositories/releases-ee/ was cached in the local repository, resolution will not be reattempted until the update interval of MuleRepository has elapsed or updates are forced -> [Help 1]",
+    "options": [
+      "A) Install the dependency to the computer's local Maven repository",
+      "B) Deploy the dependency to a MuleSoft Maven repository",
+      "C) Edit the dependency in the Mule project's pom.xml file",
+      "D) Add the dependency to the MULE_HOME/bin folder"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Since the dependency is a custom training jar not published to central MuleSoft Maven repositories, it must be manually installed into the developer computer's local Maven repository (.m2) so Maven can resolve it locally. Developers cannot deploy dependencies to official MuleSoft remote repositories (Option B), and MULE_HOME/bin is not used for Maven dependencies (Option D).",
+    "source": "Official practice exam Q54 (DEX401 student files)"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-q12",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "question": "Refer to the exhibits. The orders.csv file is read and then processed to look up the orders in a database. The Mule application is debugged in Anypoint Studio and stops at the breakpoint. What payload is shown in the debugger at this breakpoint?",
+    "code": "Left (orders.csv file content):\norderId,account\n100, partnerA\n101, acme.com\n102, mybank.com\n103, onlineSales\n\nRight (Flow Diagram):\nprocessOrders: On New or Updated File (File: orders.csv) -> Set Payload (Set to orderId of first row) -> Set Variable (Set orderId to \"none\") -> Select [Breakpoint] (Select orderId row from accounts) -> Logger (payload)",
+    "options": [
+      "A) An empty array",
+      "B) The database response",
+      "C) 100",
+      "D) The entire CSV file"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Execution stops at the breakpoint before the Database Select operation runs, so the payload in memory is the result of the preceding Set Payload transformer ('Set to orderId of first row'), which is 100. The Set Variable transformer modified the variable orderId, not the payload, and Database Select has not executed yet.",
+    "source": "Official practice exam Q55 (DEX401 student files)"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-q13",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "question": "Refer to the exhibits. A web client sends an HTTP GET request that includes a destination query parameter to the flow's HTTP Listener. The Web Service Consumer throws a WSC:BAD_REQUEST error. What should be set in the getFlights flow to fix this error?",
+    "code": "Flow Diagram:\ngetFlights: Listener (HTTP: GET /flights) -> Consume (WSC: flights)\n\nError Log Exhibit:\n********************************************************************************\nMessage        : Cannot build default body request for operation [findFlight], the operation requires input parameters.\nError type     : WSC:BAD_REQUEST\nElement        : getFlights/processors/0 @ 10.02.06_v1.1-alt3:10.02.06_v1.1-alt3.xml:36 (WSC: flights)\nElement XML    : <wsc:consume doc:name=\"WSC: flights\" config-ref=\"Web_Service_Consumer_Config\" operation=\"findFlight\"></wsc:consume>\n\n(set debug level logging or '-Dmule.verbose.exceptions=true' for everything)\n********************************************************************************",
+    "options": [
+      "A) A header in the Consume operation equal to the destination query parameter",
+      "B) A property in the Consume operation equal to the destination query parameter",
+      "C) A SOAP payload before the Consume operation that contains the destination query parameter",
+      "D) A JSON payload before the Consume operation that contains the destination query parameter"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The Web Service Consumer requires a properly formatted XML/SOAP body payload containing the expected operation parameters prior to calling Consume; without it, it throws WSC:BAD_REQUEST. Web Service Consumer expects XML/SOAP bodies rather than JSON (Option D) and consumes parameters from the body payload rather than HTTP headers or properties (Options A and B).",
+    "source": "Official practice exam Q56 (DEX401 student files)"
+  },
+  {
+    "id": "target-variables-q3",
+    "syllabusItem": "Target Variables",
+    "domain": "events",
+    "question": "An HTTP Request has target=\"resp\" and no targetValue. What does vars.resp hold?",
+    "options": [
+      "A) Nothing, because targetValue is required",
+      "B) The response payload",
+      "C) The response status code",
+      "D) The whole message, payload and attributes"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "targetValue defaults to #[payload], so the variable holds the response payload. Use #[message] to keep the attributes too.",
+    "source": "https://docs.mulesoft.com/http-connector/latest/"
+  },
+  {
+    "id": "target-variables-q4",
+    "syllabusItem": "Target Variables",
+    "domain": "events",
+    "question": "Why use a target variable on a Database Select in the middle of a flow?",
+    "options": [
+      "A) To cache the result across flow runs",
+      "B) To make the query run asynchronously",
+      "C) To enrich the event with the query result while keeping the current payload",
+      "D) To stop the query raising errors"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "A target stores the result in a variable and leaves the payload and attributes alone. That's the exam's \"enrich the Mule event\" objective.",
+    "source": "https://help.salesforce.com/s/articleView?id=005298959&type=1"
+  },
+  {
+    "id": "target-variables-q5",
+    "syllabusItem": "Target Variables",
+    "domain": "events",
+    "question": "An HTTP Request operation sends an HTTP request with a non-empty JSON-formatted object payload to an external HTTP endpoint. The response from the external HTTP endpoint returns an XML-formatted body. The result is stored in a target named theResult. What is the format of the payload that is input to the next event processor after the HTTP Request?",
+    "options": [
+      "A) application/json",
+      "B) application/dw",
+      "C) application/xml",
+      "D) application/java"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "When an HTTP Request specifies a target variable, the operation stores its response body in that target variable and leaves the message payload and attributes completely untouched. Because the payload before the request was a non-empty JSON object, it remains application/json for the next processor.",
+    "source": "Official practice exam Q13 (DEX401 student files)"
+  },
+  {
+    "id": "the-mule-event-payload-attributes-and-variables-q3",
+    "syllabusItem": "The Mule Event: Payload, Attributes & Variables",
+    "domain": "events",
+    "question": "Which statement about the Mule event is true?",
+    "options": [
+      "A) An event holds only the payload",
+      "B) It's immutable, so every change creates a new event instance",
+      "C) Attributes can be changed directly with Set Variable",
+      "D) Variables are stored inside the message alongside the payload"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "The docs say the Mule event is immutable. An event is a message (payload and attributes) plus variables.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/about-mule-event"
+  },
+  {
+    "id": "the-mule-event-payload-attributes-and-variables-q4",
+    "syllabusItem": "The Mule Event: Payload, Attributes & Variables",
+    "domain": "events",
+    "question": "Refer to the exhibit. The Set Payload transformer's value is set to {'year': '2020'}. What message value should be added to the Logger component to output the message \"The year is 2020\", without hardcoding 2020?",
+    "code": "Flow Diagram: Scheduler -> Set Payload (value: {'year': '2020'}) -> Logger\n\nXML:\n<flow name=\"logPayload\">\n  <scheduler doc:name=\"Scheduler\">\n    <scheduling-strategy>\n      <fixed-frequency />\n    </scheduling-strategy>\n  </scheduler>\n  <set-payload value=\"#[{'year': '2020'}]\" doc:name=\"{'year': '2020'}\" />\n  <logger level=\"INFO\" doc:name=\"Logger\" message=???? />\n</flow>",
+    "options": [
+      "A) '#[\"The year is ++ payload.year\"]'",
+      "B) '#[\"The year is \" + payload.year]'",
+      "C) 'The year is #[payload.year]'",
+      "D) '#[The year is $(payload.year)]'"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "In Mule 4 string properties, literal text can embed dynamic expressions using #[expression], so 'The year is #[payload.year]' outputs the string with the year value dynamically resolved. Option A has invalid syntax inside the quotes, Option B incorrectly uses Java string concatenation + instead of DataWeave ++, and Option D uses invalid expression interpolation syntax.",
+    "source": "Official practice exam Q10 (DEX401 student files)"
+  },
+  {
+    "id": "the-mule-event-payload-attributes-and-variables-q5",
+    "syllabusItem": "The Mule Event: Payload, Attributes & Variables",
+    "domain": "events",
+    "question": "A client submits a GET request to a Mule 4 application to the endpoint /customers?id=48493. Where is the ID stored in the Mule event by the HTTP Listener?",
+    "options": [
+      "A) Inbound Properties",
+      "B) Variables",
+      "C) Payload",
+      "D) Attributes"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Query parameters sent to an HTTP Listener are parsed and placed in the event attributes under attributes.queryParams. Variables are only created explicitly via processors, inbound properties were deprecated after Mule 3, and the payload contains the message body (which is empty in a GET request).",
+    "source": "Official practice exam Q12 (DEX401 student files)"
+  },
+  {
+    "id": "the-mule-event-payload-attributes-and-variables-q6",
+    "syllabusItem": "The Mule Event: Payload, Attributes & Variables",
+    "domain": "events",
+    "question": "Refer to the exhibits. A web client submits a request to http://localhost:8081/flights. What is the result at the end of the flow?",
+    "code": "Flow Diagram: Listener (HTTP: GET /flights) -> Set Payload (Set to XML) -> Transform Message (typeOf(payload))\n\nSet Payload Value:\n<ns2:listAllFlightsResponse xmlns:ns2=\"http://soap.training.mulesoft.com/\">\n  <return>\n    <airlineName>Delta</airlineName>\n    <code>A1B2C3</code>\n    <departureDate>2015/03/20</departureDate>\n  </return>\n</ns2:listAllFlightsResponse>\n\nMIME Type Settings: (empty)\n\nTransform Message DataWeave:\n%dw 2.0\noutput application/json\n---\ntypeOf(payload)",
+    "options": [
+      "A) \"Object\"",
+      "B) \"Java\"",
+      "C) \"String\"",
+      "D) \"XML\""
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The Set Payload component sets a literal XML string without configuring MIME Type Settings to application/xml, causing Mule runtime to treat the value as a plain Java String. Therefore, typeOf(payload) evaluates to \"String\" rather than parsing it as an XML or Object type.",
+    "source": "Official practice exam Q14 (DEX401 student files)"
+  },
+  {
+    "id": "the-mule-event-payload-attributes-and-variables-q7",
+    "syllabusItem": "The Mule Event: Payload, Attributes & Variables",
+    "domain": "events",
+    "question": "Refer to the exhibit. An HTTP Listener is being configured to accept requests from web clients on URLs like http://localhost:8081/accounts/10, where the number 10 can change to other numbers. In order to capture the number in a parameter named ID, to what must the path of the HTTP Listener component be set?",
+    "code": "Anypoint Studio HTTP Listener General Settings dialog:\nDisplay Name: Listener\nConnector configuration: HTTP_Listener_config\nPath: [ ] (empty input field)",
+    "options": [
+      "A) /accounts/{ID}",
+      "B) /accounts/ID",
+      "C) /accounts/#[ID]",
+      "D) #[/accounts/ID]"
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "In an HTTP Listener path configuration, dynamic URI parameters are declared using curly braces around the parameter name, as in /accounts/{ID}. Options C and D incorrectly attempt to use Mule expression syntax #[...], and Option B defines a static path matching only the literal string ID.",
+    "source": "Official practice exam Q15 (DEX401 student files)"
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-q4",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "question": "What happens to the processor after the failing one inside the Try?",
+    "code": "Try\n  Set Variable a = 1\n  HTTP Request -> fails\n  Set Variable b = 2\n  Error handling: On Error Continue\nLogger #[vars.b default \"none\"]",
+    "options": [
+      "A) The Logger prints null",
+      "B) It runs, so the Logger prints 2",
+      "C) It doesn't run, so the Logger prints \"none\"",
+      "D) The flow stops before the Logger"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Once a component in a Try raises an error, the rest of the Try is skipped. With On Error Continue, processing resumes after the Try.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/try-scope-concept"
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-q5",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "question": "A variable is set inside a Try's On Error Continue handler. Is it visible after the Try?",
+    "options": [
+      "A) No. Error handler changes are discarded",
+      "B) Only if the Try is transactional",
+      "C) Yes. Payload and variable changes, including those in error handlers, carry on",
+      "D) Only the payload carries on"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The docs say every payload or variable change propagates through the rest of the execution, including changes made inside error handlers.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/try-scope-concept"
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-q6",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "question": "What is the default Transactional Action of a Try scope?",
+    "options": [
+      "A) ALWAYS_BEGIN",
+      "B) BEGIN_OR_JOIN",
+      "C) NOT_SUPPORTED",
+      "D) INDIFFERENT (Ignore): join a transaction if one exists, never create one"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "INDIFFERENT is the default. ALWAYS_BEGIN fails if a transaction is already active.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/try-scope-concept"
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-q7",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "question": "Raise Error uses type APP:INVALID_ORDER. What does error.errorType.identifier return?",
+    "options": [
+      "A) \"APP:INVALID_ORDER\"",
+      "B) null",
+      "C) \"APP\"",
+      "D) \"INVALID_ORDER\""
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "errorType has namespace (APP) and identifier (INVALID_ORDER).",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/mule-error-concept"
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-q8",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "question": "Refer to the exhibits. The Mule application does NOT define any global error handlers. A web client sends an HTTP POST request to the HTTP Listener and the Validation component in the Try scope throws an error. What response message is returned to the web client?",
+    "code": "Flow Diagram:\nmain: Listener (HTTP: POST /) -> Try [Is null (payload); Error handling: On Error Propagate (Set Payload \"ERROR1\")] -> Set Payload (\"END\"); Error handling: On Error Continue (Set Payload \"ERROR2\")\n\nXML:\n<flow name=\"main\">\n  <http:listener doc:name=\"HTTP: POST /\" config-ref=\"HTTP_Listener_config\" path=\"/\" />\n  <try doc:name=\"Try\">\n    <validation:is-null doc:name=\"payload\" value=\"#[payload]\" message=\"Validation Error\" />\n    <error-handler>\n      <on-error-propagate enableNotifications=\"true\" logException=\"true\" doc:name=\"On Error Propagate\">\n        <set-payload value=\"'ERROR1'\" doc:name=\"'ERROR1'\" />\n      </on-error-propagate>\n    </error-handler>\n  </try>\n  <set-payload value=\"'END'\" doc:name=\"'END'\" />\n  <error-handler>\n    <on-error-continue enableNotifications=\"true\" logException=\"true\" doc:name=\"On Error Continue\">\n      <set-payload value=\"'ERROR2'\" doc:name=\"'ERROR2'\" />\n    </on-error-continue>\n  </error-handler>\n</flow>",
+    "options": [
+      "A) \"ERROR1\"",
+      "B) \"ERROR2\"",
+      "C) \"END\"",
+      "D) \"Validation Error\""
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "When the Is Null component in the Try scope throws an error, the Try's On Error Propagate executes and rethrows the error up to the flow level. The flow-level On Error Continue catches the propagated error, executes its processor to set the payload to \"ERROR2\", and returns an HTTP 200 response with \"ERROR2\".",
+    "source": "Official practice exam Q52 (DEX401 student files)"
+  },
+  {
+    "id": "validation-module-q3",
+    "syllabusItem": "Validation Module",
+    "domain": "route",
+    "question": "A flow has Is email on payload.email and gets \"not-an-email\". What happens?",
+    "options": [
+      "A) It sets payload.email to null",
+      "B) It returns false into the payload",
+      "C) It logs a warning and continues",
+      "D) It raises a VALIDATION error (VALIDATION:INVALID_EMAIL) and the flow's error handling runs"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Validators raise errors when a check fails. Use the isEmail-style functions in DataWeave when you want a Boolean back instead.",
+    "source": "https://docs.mulesoft.com/validation-module/latest/"
+  },
+  {
+    "id": "validation-module-q4",
+    "syllabusItem": "Validation Module",
+    "domain": "route",
+    "question": "Refer to the exhibits. The Mule application does NOT define any global error handler elements. What is the response to a web client request to http://localhost:8081?",
+    "code": "Flow Diagram:\nvalidatePayload: Listener (HTTP: GET /) -> Set Payload (\"Before\") -> Is null (payload) -> Set Payload (\"After\")\n\nXML:\n<flow name=\"validatePayload\">\n  <http:listener doc:name=\"HTTP: GET /\" config-ref=\"HTTP_Listener_config\" path=\"/\" />\n  <set-payload value=\"Before\" doc:name=\"'Before'\" />\n  <validation:is-null doc:name=\"payload\" value=\"#[payload]\" message=\"Validation Error\" />\n  <set-payload value=\"After\" doc:name=\"'After'\" />\n</flow>",
+    "options": [
+      "A) \"After\"",
+      "B) Validation Error",
+      "C) \"Before\"",
+      "D) null"
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Because the payload is set to \"Before\", the Is Null component validation fails and raises a VALIDATION:NOT_NULL error. With no error handler configured in the flow, Mule's default error handling propagates the error back to the HTTP Listener, which returns an HTTP 500 status code with the error message \"Validation Error\" as the response body.",
+    "source": "Official practice exam Q46 (DEX401 student files)"
+  },
+  {
+    "id": "watermarks-and-object-store-q4",
+    "syllabusItem": "Watermarks & Object Store",
+    "domain": "records",
+    "question": "An Object Store has persistent=\"true\". What does that give you?",
+    "options": [
+      "A) Values are shared with every other app automatically",
+      "B) Values expire after one flow run",
+      "C) Values are encrypted",
+      "D) Values survive an app restart"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Persistent stores write to disk (or Object Store v2 on CloudHub), so values outlast a restart. That's why they're used to keep watermarks between runs.",
+    "source": "https://docs.mulesoft.com/object-store/"
+  },
+  {
+    "id": "watermarks-and-object-store-q5",
+    "syllabusItem": "Watermarks & Object Store",
+    "domain": "records",
+    "question": "A database table contains a recordID column that increases as new records get added to the table. A Mule application is created to read from this database table. What is the key process to enable manual watermarking for requests to this database table using a Scheduler event source and a Database Select operation?",
+    "options": [
+      "A) Enable automatic watermarking in the Database Select operation",
+      "B) Set the Watermark column in the Scheduler to the recordID",
+      "C) Save the max recordID from the set of recordIDs in an Object Store and reference this recordID in subsequent database requests",
+      "D) Save the max recordID from the set of recordIDs in a variable and reference this variable in subsequent database requests"
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "To implement manual watermarking with a Scheduler and Database Select, the flow must persist the highest processed recordID in a persistent Object Store so it survives application restarts and can be passed as a query parameter into the next run. Automatic watermarking is not a native feature of the Database Select operation (Option A), Schedulers do not contain watermark columns (Option B), and flow variables are lost once the flow execution completes (Option D).",
+    "source": "Official practice exam Q35 (DEX401 student files)"
+  },
+  {
+    "id": "web-service-consumer-soap-q4",
+    "syllabusItem": "Web Service Consumer (SOAP)",
+    "domain": "conn",
+    "question": "What does a Web Service Consumer config need?",
+    "options": [
+      "A) An OAuth token only",
+      "B) A RAML file",
+      "C) A database URL",
+      "D) The WSDL location, service and port"
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "The connector reads the WSDL, and the service and port you pick, to build the operations and their metadata.",
+    "source": "https://docs.mulesoft.com/web-service-consumer-connector/latest/"
   }
 ]

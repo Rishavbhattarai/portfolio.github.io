@@ -1580,5 +1580,761 @@
     "domain": "conn",
     "front": "What do you build in DataWeave before Consume?",
     "back": "Only the SOAP body XML (with the right namespace). The connector adds the envelope."
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-c5",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "front": "What does autodiscovery need?",
+    "back": "The API instance ID in the app, plus anypoint.platform.client_id and client_secret on the runtime.",
+    "source": "https://docs.mulesoft.com/api-manager/latest/"
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-c6",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "front": "What is API Autodiscovery?",
+    "back": "A mechanism that links a Mule application flow directly to an API Manager instance using an API ID.",
+    "source": "API Manager 2.x | MuleSoft Documentation"
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-c7",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "front": "When is an API Proxy used instead of Autodiscovery?",
+    "back": "When governing non-Mule applications, legacy services, or APIs whose source code cannot be modified.",
+    "source": "API Manager 2.x | MuleSoft Documentation"
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-c8",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "front": "Which runtime properties are required for Autodiscovery to connect to API Manager?",
+    "back": "anypoint.platform.client_id and anypoint.platform.client_secret.",
+    "source": "API Manager 2.x | MuleSoft Documentation"
+  },
+  {
+    "id": "api-proxy-vs-api-autodiscovery-c9",
+    "syllabusItem": "API Proxy vs API Autodiscovery",
+    "domain": "deploy",
+    "front": "Does API Autodiscovery require separate worker vCores?",
+    "back": "No, policy enforcement executes inside the application's existing runtime worker.",
+    "source": "Salesforce Certified MuleSoft Developer Practice Exam.pdf"
+  },
+  {
+    "id": "api-led-connectivity-and-application-networks-c7",
+    "syllabusItem": "API-led Connectivity & Application Networks",
+    "domain": "net",
+    "front": "CoE vs C4E?",
+    "back": "CoE keeps expertise central and builds everything. C4E helps the business deliver projects itself through reusable assets.",
+    "source": "https://blogs.mulesoft.com/digital-transformation/coe-c4e-away-teams/"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-c7",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "front": "What flows does APIkit generate when scaffolding a REST API from RAML?",
+    "back": "One main router flow (with HTTP Listener and APIkit Router) plus one private flow per resource-method pair.",
+    "source": "APIkit for REST | MuleSoft Documentation"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-c8",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "front": "What does an APIkit implementation flow return right after scaffolding?",
+    "back": "The mock example response defined in the RAML specification for that method (via a generated Transform Message).",
+    "source": "APIkit for REST | MuleSoft Documentation"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-c9",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "front": "What naming convention does APIkit use for generated private method flows?",
+    "back": "method:\\resourcePath\\(uriParam):configName (e.g. get:\\orders\\(id):api-config).",
+    "source": "APIkit for REST | MuleSoft Documentation"
+  },
+  {
+    "id": "apikit-scaffolding-flows-from-raml-c10",
+    "syllabusItem": "APIkit: Scaffolding Flows from RAML",
+    "domain": "iface",
+    "front": "What error and HTTP status code does APIkit return for an invalid parameter type?",
+    "back": "APIKIT:BAD_REQUEST, which maps to HTTP status code 400 Bad Request.",
+    "source": "APIkit for REST | MuleSoft Documentation"
+  },
+  {
+    "id": "anypoint-platform-components-c6",
+    "syllabusItem": "Anypoint Platform Components",
+    "domain": "net",
+    "front": "What does each platform component do?",
+    "back": "Design Center: design. Exchange: share and discover. API Manager: policies and contracts. Runtime Manager: deploy and scale. Monitoring: metrics and logs.",
+    "mnemonic": "D-E-A-R-M",
+    "source": "https://docs.mulesoft.com/exchange/"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-c9",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "front": "Batch Job components?",
+    "back": "Batch Job, Batch Step and Batch Aggregator (optional, at most one per step).",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-c10",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "front": "Why do batch jobs survive crashes?",
+    "back": "Records sit in persistent queues, so the job resumes where it stopped.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-c11",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "front": "What can a Batch Job split?",
+    "back": "Java iterables, iterators and arrays, plus JSON and XML. Nothing else.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-c12",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "front": "Process-phase variable changes in On Complete?",
+    "back": "Not visible. Only the variables from before the job, plus batchJobInstanceId.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-c13",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "front": "Variable value downstream of a Batch Job?",
+    "back": "The value it had before the job. Record variables stay inside the job.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-c14",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "front": "maxFailedRecords: 0 vs -1?",
+    "back": "0 (the default): the job stops on the first failed record. -1: failures are unlimited.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "batch-jobs-phases-steps-and-aggregator-c15",
+    "syllabusItem": "Batch Jobs: Phases, Steps & Aggregator",
+    "domain": "records",
+    "front": "What must a Batch Aggregator's first processor accept?",
+    "back": "An array of records.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/batch-processing-concept"
+  },
+  {
+    "id": "dataweave-core-functions-c10",
+    "syllabusItem": "DataWeave Core Functions",
+    "domain": "dw",
+    "front": "orderBy direction?",
+    "back": "Ascending. Add [-1 to 0] to reverse.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-core-functions-c11",
+    "syllabusItem": "DataWeave Core Functions",
+    "domain": "dw",
+    "front": "joinBy vs splitBy?",
+    "back": "joinBy: array to string. splitBy: string to array.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-core-functions-c12",
+    "syllabusItem": "DataWeave Core Functions",
+    "domain": "dw",
+    "front": "filter vs filterObject?",
+    "back": "filter works on arrays ($ item, $$ index). filterObject works on objects ($ value, $$ key).",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-output-formats-json-xml-csv-java-c8",
+    "syllabusItem": "DataWeave Output Formats: JSON, XML, CSV, Java",
+    "domain": "dw",
+    "front": "CSV output of an array of objects?",
+    "back": "A header row from the keys (header=true by default), then one row per object.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dataweave-formats"
+  },
+  {
+    "id": "dataweave-output-formats-json-xml-csv-java-c9",
+    "syllabusItem": "DataWeave Output Formats: JSON, XML, CSV, Java",
+    "domain": "dw",
+    "front": "XML attribute syntax?",
+    "back": "key @(attr: \"v\"): value, for example user @(id: \"7\"): {...}.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dataweave-formats"
+  },
+  {
+    "id": "dataweave-selectors-c9",
+    "syllabusItem": "DataWeave Selectors",
+    "domain": "dw",
+    "front": "Single, multi-value and descendants selectors?",
+    "back": "payload.x (first match), payload.*x (all matches as an array), payload..x (any depth).",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-selectors-c10",
+    "syllabusItem": "DataWeave Selectors",
+    "domain": "dw",
+    "front": "Last element of an array?",
+    "back": "payload[-1].",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dw-core"
+  },
+  {
+    "id": "dataweave-types-coercion-and-formatting-c7",
+    "syllabusItem": "DataWeave Types, Coercion & Formatting",
+    "domain": "dw",
+    "front": "How do you reformat a date string?",
+    "back": "\"2026-12-08\" as Date as String {format: \"dd/MM/yyyy\"}.",
+    "source": "https://docs.mulesoft.com/dataweave/latest/dataweave-types"
+  },
+  {
+    "id": "database-connector-c7",
+    "syllabusItem": "Database Connector",
+    "domain": "conn",
+    "front": "What does an Insert/Update/Delete return?",
+    "back": "Statement results such as affectedRows (and generated keys if asked). Only Select returns rows.",
+    "source": "https://docs.mulesoft.com/db-connector/latest/"
+  },
+  {
+    "id": "database-connector-c8",
+    "syllabusItem": "Database Connector",
+    "domain": "conn",
+    "front": "What is the DB listener source?",
+    "back": "On Table Row. It polls a table, using a watermark or ID column to skip rows it has already seen.",
+    "source": "https://docs.mulesoft.com/db-connector/latest/"
+  },
+  {
+    "id": "deploying-to-cloudhub-c6",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "front": "CloudHub 1.0 listener settings?",
+    "back": "Host 0.0.0.0, port ${http.port} (8081; https.port is 8082).",
+    "source": "https://docs.mulesoft.com/cloudhub/"
+  },
+  {
+    "id": "deploying-to-cloudhub-c7",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "front": "What host and port configuration must an HTTP Listener use on CloudHub 1.0?",
+    "back": "Host 0.0.0.0 and port ${http.port} (resolving dynamically to 8081 for HTTP).",
+    "source": "CloudHub Overview | MuleSoft Documentation"
+  },
+  {
+    "id": "deploying-to-cloudhub-c8",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "front": "Why must CloudHub application names be globally unique across a domain?",
+    "back": "Because the application name forms part of the public domain URL (appname.region.cloudhub.io).",
+    "source": "CloudHub Overview | MuleSoft Documentation"
+  },
+  {
+    "id": "deploying-to-cloudhub-c9",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "front": "What must be included when exporting a deployable JAR for CloudHub deployment?",
+    "back": "Project modules and dependencies must be included so third-party libraries (like JDBC drivers) package inside.",
+    "source": "Salesforce Certified MuleSoft Developer Practice Exam.pdf"
+  },
+  {
+    "id": "deploying-to-cloudhub-c10",
+    "syllabusItem": "Deploying to CloudHub",
+    "domain": "deploy",
+    "front": "Do runtime application properties override local properties files on CloudHub?",
+    "back": "Yes, system/runtime properties set in Runtime Manager take precedence over local properties files.",
+    "source": "Configuring Properties | MuleSoft Documentation"
+  },
+  {
+    "id": "first-successful-and-until-successful-c5",
+    "syllabusItem": "First Successful & Until Successful",
+    "domain": "route",
+    "front": "Until Successful defaults and error?",
+    "back": "maxRetries 5 and millisBetweenRetries 60000. When retries run out: MULE:RETRY_EXHAUSTED.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/routers-landing-page"
+  },
+  {
+    "id": "first-successful-and-until-successful-c6",
+    "syllabusItem": "First Successful & Until Successful",
+    "domain": "route",
+    "front": "Router types in one line each?",
+    "back": "Choice: first true condition. Scatter-Gather: all routes in parallel. First Successful: try in order until one works. Round Robin: rotate per event.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/routers-landing-page"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-c8",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "front": "What does For Each's batchSize do?",
+    "back": "Splits the collection into groups of that size. Each group is one message (200 items with a batch size of 50 gives 4 groups).",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/for-each-scope-concept"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-c9",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "front": "For Each's default counter and root variables?",
+    "back": "counter (starts at 1) and rootMessage (the whole message before splitting).",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/for-each-scope-concept"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-c10",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "front": "For Each vs Parallel For Each: output?",
+    "back": "For Each: the payload is unchanged. Parallel For Each: a collection of each iteration's output.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/for-each-scope-concept"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-c11",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "front": "For Each vs Parallel For Each: errors?",
+    "back": "For Each stops at the first error. Parallel For Each finishes every route, then raises one composite error.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/for-each-scope-concept"
+  },
+  {
+    "id": "for-each-and-parallel-for-each-c12",
+    "syllabusItem": "For Each & Parallel For Each",
+    "domain": "records",
+    "front": "How does For Each iterate a JSON array inside an object?",
+    "back": "Set the Collection field to a DataWeave expression, for example #[payload.topics].",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/for-each-scope-concept"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-c7",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "front": "How do you configure a global default error handler for an entire Mule application?",
+    "back": "In a global <configuration> element using defaultErrorHandler-ref=\"handlerName\".",
+    "source": "On-Error Components | MuleSoft Documentation"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-c8",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "front": "What does Error Mapping on a connector operation do?",
+    "back": "Remaps technical errors (e.g. HTTP:NOT_FOUND) to custom domain error types (e.g. ORDER:NOT_FOUND).",
+    "source": "Mule Errors | MuleSoft Documentation"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-c9",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "front": "What naming rule must custom error types in Raise Error follow?",
+    "back": "They must have a custom namespace and identifier (e.g. APP:INVALID) and cannot use reserved namespaces like MULE.",
+    "source": "Mule Errors | MuleSoft Documentation"
+  },
+  {
+    "id": "global-error-handler-raise-error-and-error-mapping-c10",
+    "syllabusItem": "Global Error Handler, Raise Error & Error Mapping",
+    "domain": "errors",
+    "front": "In what order are On-Error scopes inside an error handler evaluated?",
+    "back": "Top-to-bottom; the first scope whose type or when condition matches executes.",
+    "source": "On-Error Components | MuleSoft Documentation"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-c4",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "front": "How are dynamic path parameters defined in an HTTP Listener path?",
+    "back": "Enclosed in curly braces, such as /orders/{orderId}, accessed via attributes.uriParams.orderId.",
+    "source": "HTTP Connector 1.12 | MuleSoft Documentation"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-c5",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "front": "Can multiple HTTP Listeners share the same port?",
+    "back": "Yes, as long as they reference the same global HTTP Listener configuration and have distinct paths.",
+    "source": "HTTP Connector 1.12 | MuleSoft Documentation"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-c6",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "front": "How do you return a custom HTTP status code from an HTTP Listener?",
+    "back": "Set a variable (e.g. vars.httpStatus = 201) and reference it in the listener's Responses Status code field.",
+    "source": "HTTP Connector 1.12 | MuleSoft Documentation"
+  },
+  {
+    "id": "http-listener-building-interfaces-by-hand-c7",
+    "syllabusItem": "HTTP Listener: Building Interfaces by Hand",
+    "domain": "iface",
+    "front": "What happens when a client calls an HTTP Listener with an unallowed HTTP method?",
+    "back": "The listener automatically returns HTTP status code 405 Method Not Allowed.",
+    "source": "HTTP Connector 1.12 | MuleSoft Documentation"
+  },
+  {
+    "id": "http-request-connector-c6",
+    "syllabusItem": "HTTP Request Connector",
+    "domain": "conn",
+    "front": "HTTP Request default success codes?",
+    "back": "200–299. Anything else raises an HTTP error such as HTTP:NOT_FOUND.",
+    "source": "https://docs.mulesoft.com/http-connector/latest/"
+  },
+  {
+    "id": "http-request-connector-c7",
+    "syllabusItem": "HTTP Request Connector",
+    "domain": "conn",
+    "front": "How do you accept a 404 without an error?",
+    "back": "Widen the response validator's success codes, for example 200..499.",
+    "source": "https://docs.mulesoft.com/http-connector/latest/"
+  },
+  {
+    "id": "jms-and-salesforce-connectors-c7",
+    "syllabusItem": "JMS & Salesforce Connectors",
+    "domain": "conn",
+    "front": "JMS Publish vs. JMS Publish-Consume behavior?",
+    "back": "JMS Publish is asynchronous (fire-and-forget); JMS Publish-Consume sends a message and blocks waiting for a synchronous reply.",
+    "source": "JMS Connector 2.0 | MuleSoft Documentation"
+  },
+  {
+    "id": "jms-and-salesforce-connectors-c8",
+    "syllabusItem": "JMS & Salesforce Connectors",
+    "domain": "conn",
+    "front": "What does the Salesforce Query operation return?",
+    "back": "A collection (array) of record objects matching the SOQL query.",
+    "source": "Salesforce Connector 12.1 | MuleSoft Documentation"
+  },
+  {
+    "id": "jms-and-salesforce-connectors-c9",
+    "syllabusItem": "JMS & Salesforce Connectors",
+    "domain": "conn",
+    "front": "What does the Salesforce Create operation return?",
+    "back": "An array of SaveResult objects containing success status, generated record IDs, and error details.",
+    "source": "Salesforce Connector 12.1 | MuleSoft Documentation"
+  },
+  {
+    "id": "jms-and-salesforce-connectors-c10",
+    "syllabusItem": "JMS & Salesforce Connectors",
+    "domain": "conn",
+    "front": "How do you parameterize a Salesforce SOQL query to prevent injection?",
+    "back": "Use named parameters prefixed with colons (:paramName) mapped in the query's Parameters field.",
+    "source": "Salesforce Connector 12.1 | MuleSoft Documentation"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-c7",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "front": "Logger default level?",
+    "back": "INFO.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/logger-component-reference"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-c8",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "front": "What is the default logging level of the Logger component?",
+    "back": "INFO.",
+    "source": "Logger Component | MuleSoft Documentation"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-c9",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "front": "Which configuration file controls logging categories and appenders in Mule 4?",
+    "back": "src/main/resources/log4j2.xml.",
+    "source": "Logger Component | MuleSoft Documentation"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-c10",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "front": "How does DataWeave's log() function work?",
+    "back": "It writes a prefix and value to the application console log and returns the value unmodified.",
+    "source": "Core (dw::Core) | MuleSoft Documentation"
+  },
+  {
+    "id": "logging-and-anypoint-monitoring-c11",
+    "syllabusItem": "Logging & Anypoint Monitoring",
+    "domain": "debug",
+    "front": "What Anypoint Platform component provides operational performance dashboards and log search?",
+    "back": "Anypoint Monitoring.",
+    "source": "exam-guide-outline.txt"
+  },
+  {
+    "id": "maven-and-dependencies-c4",
+    "syllabusItem": "Maven & Dependencies",
+    "domain": "struct",
+    "front": "pom.xml vs mule-artifact.json?",
+    "back": "pom.xml: Maven build and connector dependencies. mule-artifact.json: app descriptor (such as the minimum Mule version).",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/mmp-concept"
+  },
+  {
+    "id": "mocking-service-and-publishing-to-exchange-c4",
+    "syllabusItem": "Mocking Service & Publishing to Exchange",
+    "domain": "design",
+    "front": "Mocking service returns?",
+    "back": "The examples from the API spec.",
+    "source": "https://docs.mulesoft.com/exchange/"
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-c8",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "front": "On-Error match: two ways?",
+    "back": "By type (for example HTTP:CONNECTIVITY) or by a when condition (for example error.cause.message contains \"fatal\").",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/on-error-scope-concept"
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-c9",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "front": "On-Error defaults for logging and notifications?",
+    "back": "logException=true (logged at ERROR) and enableNotifications=true.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/on-error-scope-concept"
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-c10",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "front": "How do you reuse an On-Error component?",
+    "back": "Define it globally with a name, then add <on-error ref=\"name\"/> inside an error-handler.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/on-error-scope-concept"
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-c11",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "front": "On Error Continue and transactions?",
+    "back": "Commits the transaction its owner started.",
+    "mnemonic": "Continue = Commit",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/on-error-scope-concept"
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-c12",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "front": "On Error Propagate and transactions?",
+    "back": "Rolls back the transaction its owner started.",
+    "mnemonic": "Propagate = Rollback",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/on-error-scope-concept"
+  },
+  {
+    "id": "on-error-propagate-vs-on-error-continue-c13",
+    "syllabusItem": "On Error Propagate vs On Error Continue",
+    "domain": "errors",
+    "front": "Listener's default response after a propagated error?",
+    "back": "500, with error.description as the body.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/on-error-scope-concept"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-c6",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "front": "How do clients get a client ID and secret?",
+    "back": "Request access in Exchange, which creates a contract (with an SLA tier if the API has one).",
+    "source": "https://docs.mulesoft.com/api-manager/latest/"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-c7",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "front": "What HTTP status code is returned when a client exceeds its SLA rate limit quota?",
+    "back": "429 Too Many Requests.",
+    "source": "Using API Policies for Security and Governance in MuleSoft API Manager"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-c8",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "front": "What HTTP status code is returned when client credentials are missing or invalid under Client ID Enforcement?",
+    "back": "401 Unauthorized.",
+    "source": "Using API Policies for Security and Governance in MuleSoft API Manager"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-c9",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "front": "How do client applications obtain access to an API with SLA tiers?",
+    "back": "By requesting access in Anypoint Exchange, selecting an SLA tier, and receiving approved client credentials.",
+    "source": "API Manager 2.x | MuleSoft Documentation"
+  },
+  {
+    "id": "policies-sla-tiers-and-client-applications-c10",
+    "syllabusItem": "Policies, SLA Tiers & Client Applications",
+    "domain": "deploy",
+    "front": "Rate Limiting vs. Spike Control policy difference?",
+    "back": "Rate Limiting rejects excess requests with 429; Spike Control queues requests briefly to smooth bursts.",
+    "source": "Using API Policies for Security and Governance in MuleSoft API Manager"
+  },
+  {
+    "id": "properties-and-secure-properties-c6",
+    "syllabusItem": "Properties & Secure Properties",
+    "domain": "struct",
+    "front": "Secure property reference?",
+    "back": "${secure::key}. The file holds encrypted values as ![...].",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/secure-configuration-properties"
+  },
+  {
+    "id": "properties-and-secure-properties-c7",
+    "syllabusItem": "Properties & Secure Properties",
+    "domain": "struct",
+    "front": "Runtime property vs file property?",
+    "back": "The runtime property wins.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/configuring-properties"
+  },
+  {
+    "id": "raml-basics-resources-methods-and-parameters-c6",
+    "syllabusItem": "RAML Basics: Resources, Methods & Parameters",
+    "domain": "design",
+    "front": "Optional query parameter in RAML 1.0?",
+    "back": "name?: or required: false.",
+    "source": "https://raml.org/developers/raml-200-tutorial"
+  },
+  {
+    "id": "raml-types-traits-resource-types-and-libraries-c6",
+    "syllabusItem": "RAML Types, Traits, Resource Types & Libraries",
+    "domain": "design",
+    "front": "RAML library?",
+    "back": "Reusable types, traits and resourceTypes in their own file, brought in with uses:.",
+    "source": "https://raml.org/developers/raml-200-tutorial"
+  },
+  {
+    "id": "scatter-gather-c5",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "front": "Minimum number of Scatter-Gather routes?",
+    "back": "2. With fewer, the app won't start.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scatter-gather-concept"
+  },
+  {
+    "id": "scatter-gather-c6",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "front": "Scatter-Gather: same variable set by two routes?",
+    "back": "After aggregation it's a list of the values those routes set.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scatter-gather-concept"
+  },
+  {
+    "id": "scatter-gather-c7",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "front": "Scatter-Gather and streams?",
+    "back": "Needs repeatable streams. Non-repeatable streams aren't processed.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scatter-gather-concept"
+  },
+  {
+    "id": "scatter-gather-c8",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "front": "Where are successful route results in COMPOSITE_ROUTING?",
+    "back": "error.errorMessage.payload.results['<index>']. Failures are in ...payload.failures['<index>'].",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scatter-gather-concept"
+  },
+  {
+    "id": "scatter-gather-c9",
+    "syllabusItem": "Scatter-Gather",
+    "domain": "route",
+    "front": "How do you handle one route's error without failing the Scatter-Gather?",
+    "back": "Wrap the route in a Try with On Error Continue.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scatter-gather-concept"
+  },
+  {
+    "id": "scheduler-fixed-frequency-and-cron-c7",
+    "syllabusItem": "Scheduler: Fixed Frequency & Cron",
+    "domain": "conn",
+    "front": "Scheduler fixed-frequency default?",
+    "back": "1000 ms.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/scheduler-concept"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-c6",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "front": "When does execution pause at a breakpoint in Anypoint Studio?",
+    "back": "Immediately before the highlighted event processor executes.",
+    "source": "Pause and Inspect Your Flow with Breakpoints | MuleSoft Documentation"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-c7",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "front": "What is the purpose of the Evaluate DataWeave Expression window in Studio?",
+    "back": "It allows live testing and inspection of DataWeave expressions against the current in-flight Mule event.",
+    "source": "Debug Mule Applications with the Anypoint Studio Debugger | MuleSoft Documentation"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-c8",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "front": "What is the default port for the Studio Debugger?",
+    "back": "Port 6666.",
+    "source": "Debug Mule Applications with the Anypoint Studio Debugger | MuleSoft Documentation"
+  },
+  {
+    "id": "studio-debugger-and-breakpoints-c9",
+    "syllabusItem": "Studio Debugger & Breakpoints",
+    "domain": "debug",
+    "front": "What does the Resume (F8) command do in the Studio Debugger?",
+    "back": "Resumes flow execution until the next breakpoint is encountered or the flow completes.",
+    "source": "Debug Mule Applications with the Anypoint Studio Debugger | MuleSoft Documentation"
+  },
+  {
+    "id": "the-mule-event-payload-attributes-and-variables-c6",
+    "syllabusItem": "The Mule Event: Payload, Attributes & Variables",
+    "domain": "events",
+    "front": "Is a Mule event mutable?",
+    "back": "No. It's immutable; each change creates a new event instance.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/about-mule-event"
+  },
+  {
+    "id": "the-mule-event-payload-attributes-and-variables-c7",
+    "syllabusItem": "The Mule Event: Payload, Attributes & Variables",
+    "domain": "events",
+    "front": "Name three kinds of event source.",
+    "back": "Scheduler, HTTP Listener, On New or Updated File (any listener or trigger).",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/about-mule-event"
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-c7",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "front": "Error inside a Try: do the rest of the Try's processors run?",
+    "back": "No. They're skipped whichever handler catches the error.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/try-scope-concept"
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-c8",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "front": "Try + On Error Continue: where does processing resume?",
+    "back": "At the next processor after the Try, as if no error happened.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/try-scope-concept"
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-c9",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "front": "Try + On Error Propagate: what happens?",
+    "back": "The transaction rolls back and the error is rethrown to the flow's error handler.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/try-scope-concept"
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-c10",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "front": "Try's Transactional Action options?",
+    "back": "INDIFFERENT (default), ALWAYS_BEGIN, BEGIN_OR_JOIN.",
+    "mnemonic": "I-A-B",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/try-scope-concept"
+  },
+  {
+    "id": "try-scope-error-types-and-the-error-object-c11",
+    "syllabusItem": "Try Scope, Error Types & the Error Object",
+    "domain": "errors",
+    "front": "Do variable changes made in an error handler survive?",
+    "back": "Yes. Payload and variable changes, including those in handlers, carry on.",
+    "source": "https://docs.mulesoft.com/mule-runtime/latest/try-scope-concept"
+  },
+  {
+    "id": "validation-module-c4",
+    "syllabusItem": "Validation Module",
+    "domain": "route",
+    "front": "Validator fails: what happens?",
+    "back": "It raises a VALIDATION:* error (for example VALIDATION:INVALID_EMAIL, VALIDATION:NOT_NULL).",
+    "source": "https://docs.mulesoft.com/validation-module/latest/"
   }
 ]
