@@ -563,6 +563,14 @@ button { font: inherit; color: inherit; }
 .deck { display: grid; gap: 4px; padding: 16px; text-decoration: none; color: inherit; min-height: 72px; }
 .deck__name { font-weight: 560; }
 .deck .mono { font-size: 13px; color: var(--text-faint); }
+.deck--now { border-color: var(--accent-line); }
+.deck__name .chip { margin-left: 6px; vertical-align: 1px; }
+.set-notes__actions { margin-bottom: 16px; }
+.chapter__head h2 a { color: inherit; text-decoration: none; }
+.chapter__head h2 a:hover { color: var(--accent-text); }
+.set-notes__empty { padding-bottom: 18px; }
+.set-notes { display: grid; gap: 16px; }
+a.pill { text-decoration: none; }
 .quiz-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 8px; }
 .mode { display: grid; gap: 6px; align-content: start; padding: 18px; text-align: left; cursor: pointer; color: inherit; text-decoration: none; font: inherit; }
 .mode .ph { font-size: 24px; color: var(--accent-text); }

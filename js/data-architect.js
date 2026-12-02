@@ -567,6 +567,16 @@
     const s = state.plan && (state.plan.sets || []).find((x) => x.id === setId);
     return s ? s.items || [] : [];
   }
+  // Set scope helpers for the Quiz, Flashcards and Notes pages ("day:<set id>")
+  const setOf = (scope) => (scope && scope.indexOf('day:') === 0 && state.plan && (state.plan.sets || []).find((x) => x.id === scope.slice(4))) || null;
+  const setLabel = (s) => `Set ${state.plan.sets.indexOf(s) + 1} · ${s.title}`;
+  // "By set" grid: one card per set, linking to #<view>/day:<id>
+  function bySetSection(view, countText) {
+    const sets = (state.plan && state.plan.sets) || [];
+    if (!sets.length) return '';
+    const cur = setState().cur;
+    return `<h2 class="section-title">By set</h2><div class="decks">${sets.map((x, i) => `<a class="card deck${i === cur ? ' deck--now' : ''}" href="#${view}/day:${x.id}"><span class="deck__name">${esc(setLabel(x))}${i === cur ? ' <span class="chip chip--accent">Now</span>' : ''}</span><span class="mono">${countText(x)}</span></a>`).join('')}</div>`;
+  }
   const setTaskText = (t) => esc(t).replace(/&lt;(\/?)code&gt;/g, '<$1code>');
   function setTasks(s) {
     const plan = state.plan;
@@ -643,6 +653,7 @@
       const items = (s.items || []).map(itemByName).filter(Boolean);
       const nQ = state.questions.filter((q) => (s.items || []).includes(q.syllabusItem)).length;
       const nC = state.flashcards.filter((c) => (s.items || []).includes(c.syllabusItem)).length;
+      const nN = (s.items || []).reduce((a, name) => a + noteCount(name), 0);
       const obj = setObjectives(s);
       const left = total - d;
       const next = cur === n - 1 ? 'the practice test' : `Set ${cur + 2}`;
@@ -656,6 +667,7 @@
           <div class="panel__row plan-actions">
             ${nQ ? `<button class="btn btn--sm btn--primary" type="button" data-act="quiz-start" data-id="day:${s.id}" data-val="practice"><i class="ph ph-list-checks"></i>Quiz this set<span class="count">${nQ}</span></button>` : ''}
             ${nC ? `<button class="btn btn--sm" type="button" data-act="cards-start" data-id="day:${s.id}"><i class="ph ph-cards"></i>This set's flashcards<span class="count">${nC}</span></button>` : ''}
+            ${nN ? `<a class="btn btn--sm" href="#notes/day:${s.id}"><i class="ph ph-notebook"></i>This set's notes<span class="count">${nN}</span></a>` : ''}
             <button class="btn btn--sm" type="button" data-act="focus-start" data-id="" data-val="50" data-brk="10"><i class="ph ph-timer"></i>Focus 50 + 10</button>
           </div>
           ${steps}
@@ -840,13 +852,15 @@
      VIEW: NOTES (domain chapters, and module notes at #notes/<item>)
      ========================================================= */
   function renderNotes() {
+    if (setOf(state.route.arg)) return renderSetNotes(setOf(state.route.arg));
     if (state.route.arg) return renderModuleNotes(itemById(state.route.arg));
     const notes = state.notes;
     if (!notes.length) {
       const withNotes = state.syllabus.filter((i) => noteCount(i.name));
       return `${topbar()}${banner()}
         <header class="view-head"><h1>Notes</h1><p>Read a topic's notes once, then switch on recall mode: try to recall each point before you reveal it.</p></header>
-        ${withNotes.length ? `<div class="decks">${withNotes.map((i) => `<a class="card deck" href="#notes/${i.id}"><span class="deck__name">${esc(i.name)}</span><span class="mono">${noteCount(i.name)} points</span></a>`).join('')}</div>` : `<div class="card empty"><div class="empty__icon"><i class="ph ph-notebook"></i></div><h2>No notes yet</h2><p>Paste notes for a topic into the ${T.ingest} agent and they appear here.</p></div>`}
+        ${bySetSection('notes', (x) => `${(x.items || []).reduce((a, n) => a + noteCount(n), 0)} points`)}
+        ${withNotes.length ? `<h2 class="section-title">${T.id === 'mule' ? 'By topic' : 'By module'}</h2><div class="decks">${withNotes.map((i) => `<a class="card deck" href="#notes/${i.id}"><span class="deck__name">${esc(i.name)}</span><span class="mono">${noteCount(i.name)} points</span></a>`).join('')}</div>` : `<div class="card empty"><div class="empty__icon"><i class="ph ph-notebook"></i></div><h2>No notes yet</h2><p>Paste notes for a topic into the ${T.ingest} agent and they appear here.</p></div>`}
         ${memoryHooks()}`;
     }
     if (!state.noteDomain || !notes.some((n) => n.domain === state.noteDomain)) state.noteDomain = notes[0].domain;
@@ -883,6 +897,7 @@
         </div>
       </article>
       ${memoryHooks()}
+      ${bySetSection('notes', (x) => `${(x.items || []).reduce((a, n) => a + noteCount(n), 0)} points`)}
       ${withNotes.length ? `<h2 class="section-title">${T.id === 'mule' ? 'Topic notes' : 'Module notes'}</h2><div class="decks">${withNotes.map((i) => `<a class="card deck" href="#notes/${i.id}"><span class="deck__name">${esc(i.name)}</span><span class="mono">${noteCount(i.name)} points</span></a>`).join('')}</div>` : ''}`;
   }
 
@@ -947,8 +962,27 @@
         <ul class="mm__domains">${domains}</ul></section>`;
   }
 
+  // A set's notes: every topic in the set, one after another, same recall mode
+  function renderSetNotes(set) {
+    const items = (set.items || []).map(itemByName).filter(Boolean);
+    const total = items.reduce((a, it) => a + noteCount(it.name), 0);
+    const nQ = quizPool('day:' + set.id).length, nC = deckFor('day:' + set.id).length;
+    return `${topbar()}${banner()}${backHead(setLabel(set), `Notes for the ${items.length} topics in this set${total ? `, ${total} points` : ''}. Read each topic once, then switch on recall mode.`)}
+      <div class="panel__row set-notes__actions">
+        ${nQ ? `<button class="btn btn--sm btn--primary" type="button" data-act="quiz-start" data-id="day:${set.id}" data-val="practice"><i class="ph ph-list-checks"></i>Quiz this set<span class="count">${nQ}</span></button>` : ''}
+        ${nC ? `<button class="btn btn--sm" type="button" data-act="cards-start" data-id="day:${set.id}"><i class="ph ph-cards"></i>This set's flashcards<span class="count">${nC}</span></button>` : ''}
+      </div>
+      <nav class="pills" aria-label="Topics in this set">${items.map((it) => `<a class="pill" href="#notes/${it.id}">${state.progress.notesRead[it.id] ? '<i class="ph ph-check"></i>' : ''}${esc(it.name)}</a>`).join('')}</nav>
+      <div class="set-notes">${items.map((it) => moduleNotesCard(it, true)).join('')}</div>`;
+  }
   function renderModuleNotes(item) {
     if (!item) return `${topbar()}${backHead('Notes not found', '')}`;
+    return `${topbar()}${banner()}${backHead(item.name, `Your notes for this ${unitOf(item)}.`)}
+      ${moduleNotesCard(item, false)}
+      ${state.resources ? `<article class="card chapter">${topicResources(item)}</article>` : ''}`;
+  }
+  // One topic's notes card. In a set, the heading is the topic name and empty topics say so briefly.
+  function moduleNotesCard(item, inSet) {
     const entries = moduleNotesFor(item.name);
     const points = [].concat(...entries.map((e) => e.points || []));
     const principles = [].concat(...entries.map((e) => e.principles || []));
@@ -958,9 +992,8 @@
     const pairHtml = pairs.length
       ? `<section class="note-block"><h3><i class="ph ph-question"></i>Recall questions</h3><ul class="recall-list">${pairs.map((pr, i) => recallPoint(`${key}:qa:${i}`, pr.q, pr.a, item.name)).join('')}</ul></section>`
       : '';
-    return `${topbar()}${banner()}${backHead(item.name, `Your notes for this ${unitOf(item)}.`)}
-      ${entries.length ? `<article class="card chapter">
-        <div class="chapter__head"><h2>Notes</h2><div class="item__meta">${recallScore(key)}${recallToggle()}</div></div>
+    return `${entries.length ? `<article class="card chapter" id="set-note-${item.id}">
+        <div class="chapter__head"><h2>${inSet ? `<a href="#notes/${item.id}">${esc(item.name)}</a>` : 'Notes'}</h2><div class="item__meta">${recallScore(key)}${recallToggle()}</div></div>
         ${points.length ? `<section class="note-block"><h3><i class="ph ph-lightbulb"></i>Key concepts</h3>${pointList(points, `${key}:pts`, item.name)}</section>` : ''}
         ${principles.length ? `<section class="note-block"><h3><i class="ph ph-git-branch"></i>Core principles</h3>${pointList(principles, `${key}:prn`, item.name)}</section>` : ''}
         ${pairHtml}
@@ -969,8 +1002,9 @@
           <button class="btn ${p.notesRead[item.id] ? '' : 'btn--primary'}" type="button" data-act="noteread" data-id="${item.id}"><i class="ph ph-check"></i>${p.notesRead[item.id] ? 'Read' : 'Mark as read'}</button>
           ${rereadBtn(item.id, true)}
         </div>
-      </article>` : `<div class="card empty"><div class="empty__icon"><i class="ph ph-notebook"></i></div><h2>No notes here yet</h2><p>Paste your notes for this ${T.word} into the ${T.ingest} agent and they appear here.</p>${explainBox(item.id, `What is "${item.name}" about, and when would ${T.audience} use it?`)}</div>`}
-      ${state.resources ? `<article class="card chapter">${topicResources(item)}</article>` : ''}`;
+      </article>` : inSet
+        ? `<article class="card chapter set-notes__empty"><div class="chapter__head"><h2><a href="#notes/${item.id}">${esc(item.name)}</a></h2></div><p class="panel__hint">No notes for this topic yet. Paste them into the ${T.ingest} agent and they appear here.</p></article>`
+        : `<div class="card empty"><div class="empty__icon"><i class="ph ph-notebook"></i></div><h2>No notes here yet</h2><p>Paste your notes for this ${T.word} into the ${T.ingest} agent and they appear here.</p>${explainBox(item.id, `What is "${item.name}" about, and when would ${T.audience} use it?`)}</div>`}`;
   }
 
   /* =========================================================
@@ -1014,10 +1048,21 @@
   function renderQuiz() {
     const scope = state.route.arg;
     const item = scope && scope !== 'all' && scope !== 'wrong' ? itemById(scope) : null;
+    const set = setOf(scope);
     const z = state.quiz;
     if (z && z.scope === (scope || 'all') && !z.finished) return renderQuestion(z, item);
     if (z && z.scope === (scope || 'all') && z.finished) return renderQuizResult(z, item);
 
+    if (set) {
+      const pool = quizPool(scope);
+      return `${topbar()}${banner()}${backHead(setLabel(set), `Quiz questions for the ${set.items.length} topics in this set.`)}
+        <div class="card empty">
+          <div class="empty__icon"><i class="ph ph-list-checks"></i></div>
+          <h2>${pool.length ? `${pool.length} questions` : 'No questions here yet'}</h2>
+          <p>${pool.length ? 'Practice mode, mixed across the set\'s topics: answer, check, read the explanation. Wrong answers go into your review queue.' : `Paste quizzes for this set's topics into the ${T.ingest} agent and they appear here.`}</p>
+          ${pool.length ? `<button class="btn btn--primary" type="button" data-act="quiz-start" data-id="${esc(scope)}" data-val="practice"><i class="ph ph-play"></i>Start practice</button>` : ''}
+        </div>`;
+    }
     if (item) {
       const pool = quizPool(item.id);
       return `${topbar()}${banner()}${backHead(item.name, `Quiz questions for this ${unitOf(item)}.`)}
@@ -1040,6 +1085,7 @@
         <button class="card mode" type="button" data-act="quiz-start" data-id="wrong" data-val="practice"${wrong.length ? '' : ' disabled'}><i class="ph ph-arrow-counter-clockwise"></i><strong>Wrong answers</strong><span>${wrong.length ? `${wrong.length} questions you missed last time.` : 'Nothing to redo yet.'}</span></button>
         <button class="card mode" type="button" data-act="quiz-start" data-id="all" data-val="mock"><i class="ph ph-alarm"></i><strong>Mock exam</strong><span>${Math.min(60, all.length)} questions weighted like the real exam, ${minutes} minutes, scored at the end.</span></button>
       </section>
+      ${bySetSection('quiz', (x) => `${quizPool('day:' + x.id).length} questions`)}
       <h2 class="section-title">By ${T.word}</h2>
       <div class="decks">${perItem.map((x) => `<a class="card deck" href="#quiz/${x.i.id}"><span class="deck__name">${esc(x.i.name)}</span><span class="mono">${x.n} questions</span></a>`).join('')}</div>`
       : `<div class="card empty"><div class="empty__icon"><i class="ph ph-list-checks"></i></div><h2>No questions yet</h2><p>As you finish each ${T.unit}, paste its quiz into the ${T.ingest} agent. Questions show up here and on the ${T.word}'s row.</p></div>`}`;
@@ -1172,7 +1218,8 @@
     if (scope) {
       const cards = deckFor(scope);
       const st = deckStats(cards);
-      const title = item ? item.name : scope === 'missed' ? 'Missed from notes' : scope.indexOf('day:') === 0 ? `Set ${scope.slice(5)}` : 'All flashcards';
+      const set = setOf(scope);
+      const title = item ? item.name : scope === 'missed' ? 'Missed from notes' : set ? setLabel(set) : 'All flashcards';
       const nextDueIso = cards.filter((c) => !isNew(c.id)).map((c) => srsOf(c.id).dueDate).sort()[0];
       return `${topbar()}${banner()}${backHead(title, item ? `Flashcards for this ${unitOf(item)}. One fact per card.` : '')}
         <div class="card empty">
@@ -1195,6 +1242,7 @@
         <a class="card mode" href="#cards/missed"><i class="ph ph-crosshair"></i><strong>Missed from notes</strong><span>${missed.length ? `${missed.length} ${missed.length === 1 ? 'point' : 'points'} you missed or only partly recalled.` : 'Points you mark Missed or Partly in recall mode land here.'}</span></a>
       </section>
       <div class="new-cap"><label for="newPerDay">New cards per session</label><input type="number" id="newPerDay" min="1" max="100" value="${state.progress.newPerDay}"></div>
+      ${bySetSection('cards', (x) => { const st = deckStats(deckFor('day:' + x.id)); return `${st.due} due · ${st.fresh} new`; })}
       ${decks.length ? `<h2 class="section-title">By ${T.word}</h2><div class="decks">${decks.map((x) => { const st = deckStats(x.cards); return `<a class="card deck" href="#cards/${x.i.id}"><span class="deck__name">${esc(x.i.name)}</span><span class="mono">${st.due} due · ${st.fresh} new</span></a>`; }).join('')}</div>`
         : `<div class="card empty"><div class="empty__icon"><i class="ph ph-cards"></i></div><h2>No decks yet</h2><p>As you finish each ${T.unit}, paste its flashcards into the ${T.ingest} agent. Each ${T.word} gets its own deck.</p></div>`}`;
   }
