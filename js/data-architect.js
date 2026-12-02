@@ -11,7 +11,7 @@
  *  Remember:   recall ratings with a forgetting-curve schedule, revision
  *              timetable, red/amber/green recall matrix, memory hooks,
  *              interleaved SM-2 flashcards and quizzes.
- *  Focus:      Pomodoro timer with custom lengths and optional brown noise.
+ *  Focus:      Pomodoro timer with custom lengths, optional brown noise and isochronic tones.
  */
 (function () {
   'use strict';
@@ -108,6 +108,7 @@
       timer: null,      // active focus timer
       timerPreset: { work: 25, brk: 5 }, // last custom Pomodoro lengths
       ambient: false,   // brown noise during focus blocks
+      iso: 0,           // isochronic tones during focus blocks: index into ISO_PRESETS, 0 = off
       cardsMode: 'game' // flashcards on the MuleSoft track: 'game' (sorting machine) or 'notes' (plain cards)
     };
   }
@@ -1318,7 +1319,11 @@
      ========================================================= */
   /* Sound: brown noise and a chime, made with Web Audio so there are no audio files to load.
      Browsers only allow audio after a tap, so the context is created on Start. */
-  const audio = { ctx: null, src: null, gain: null };
+  const audio = { ctx: null, src: null, gain: null, iso: null };
+  /* Isochronic tones: a soft sine that pulses on and off at a set rate, like the
+     generator on mynoise.net. Off, then alpha (calm focus), beta (alert), gamma. */
+  const ISO_PRESETS = [null, { name: 'Alpha', hz: 10, carrier: 200 }, { name: 'Beta', hz: 15, carrier: 220 }, { name: 'Gamma', hz: 40, carrier: 250 }];
+  const MYNOISE_ISO = 'https://mynoise.net/NoiseMachines/isochronicBrainwaveGenerator.php';
   function audioCtx() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -1353,9 +1358,43 @@
     src.stop(ctx.currentTime + 1.5);
     audio.src = null;
   }
+  function isoStart(preset) {
+    const ctx = audioCtx();
+    if (!ctx || !preset) return;
+    if (audio.iso && audio.iso.preset === preset) return;
+    isoStop();
+    // Carrier tone, gated by a square wave at the pulse rate. The gate is low-passed so each pulse has soft edges and doesn't click.
+    const tone = ctx.createOscillator();
+    tone.type = 'sine'; tone.frequency.value = preset.carrier;
+    const pulse = ctx.createGain();
+    pulse.gain.value = 0.5;
+    const lfo = ctx.createOscillator();
+    lfo.type = 'square'; lfo.frequency.value = preset.hz;
+    const depth = ctx.createGain();
+    depth.gain.value = 0.5;
+    const soften = ctx.createBiquadFilter();
+    soften.type = 'lowpass'; soften.frequency.value = preset.hz * 6;
+    lfo.connect(depth); depth.connect(soften); soften.connect(pulse.gain);
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setTargetAtTime(0.06, ctx.currentTime, 0.8);
+    tone.connect(pulse); pulse.connect(gain); gain.connect(ctx.destination);
+    tone.start(); lfo.start();
+    audio.iso = { preset, tone, lfo, gain };
+  }
+  function isoStop() {
+    if (!audio.iso) return;
+    const { tone, lfo, gain } = audio.iso, ctx = audio.ctx;
+    gain.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
+    tone.stop(ctx.currentTime + 1.5); lfo.stop(ctx.currentTime + 1.5);
+    audio.iso = null;
+  }
   function syncNoise() {
     const t = state.progress.timer;
-    if (state.progress.ambient && t && t.phase === 'work' && t.pausedLeft === null) noiseStart(); else noiseStop();
+    const working = t && t.phase === 'work' && t.pausedLeft === null;
+    if (state.progress.ambient && working) noiseStart(); else noiseStop();
+    const preset = ISO_PRESETS[state.progress.iso || 0];
+    if (preset && working) isoStart(preset); else isoStop();
   }
   function chime() {
     const ctx = audio.ctx;
@@ -1456,7 +1495,7 @@
            <p class="focus-note">${t.phase === 'work' ? 'Phone on Do Not Disturb and out of reach. One tab, one topic.' : 'Stand up, drink water, look away from the screen.'}</p>
            <div class="panel__row">
              <button class="btn" type="button" data-act="focus-pause"><i class="ph ${t.pausedLeft !== null ? 'ph-play' : 'ph-pause'}"></i>${t.pausedLeft !== null ? 'Resume' : 'Pause'}</button>
-             ${noiseBtn()}
+             ${noiseBtn()}${isoBtn()}
              <button class="btn" type="button" data-act="focus-min"><i class="ph ph-arrows-in"></i>Minimize</button>
              <button class="btn" type="button" data-act="focus-stop"><i class="ph ph-stop"></i>Stop</button>
            </div>`}
@@ -1480,7 +1519,12 @@
         <div class="date-field"><label for="focusBreak">Break minutes</label><input type="number" id="focusBreak" min="1" max="60" value="${pre.brk}"></div>
         <button class="btn" type="button" data-act="focus-custom"><i class="ph ph-play"></i>Start custom</button>
       </div>
-      <div class="panel__row">${noiseBtn()}<button class="btn" type="button" data-act="focus-cancel">Cancel</button></div></div>`;
+      <div class="panel__row">${noiseBtn()}${isoBtn()}<button class="btn" type="button" data-act="focus-cancel">Cancel</button></div>
+      <p class="focus-sound-note">Tones cycle Off, Alpha 10 Hz, Beta 15 Hz, Gamma 40 Hz. Use headphones at low volume. For more control, open the <a href="${MYNOISE_ISO}" target="_blank" rel="noopener">myNoise isochronic generator</a>.</p></div>`;
+  }
+  function isoBtn() {
+    const pr = ISO_PRESETS[state.progress.iso || 0];
+    return `<button class="btn${pr ? ' btn--on' : ''}" type="button" data-act="focus-iso" aria-label="Isochronic tones: ${pr ? `${pr.name} ${pr.hz} hertz` : 'off'}. Tap for the next setting."><i class="ph ph-wave-sine"></i>Tones ${pr ? `${pr.name} ${pr.hz} Hz` : 'off'}</button>`;
   }
   function noiseBtn() {
     const on = state.progress.ambient;
@@ -1634,6 +1678,13 @@
         audioCtx();
         // Swap only the button, so typed custom lengths in the picker survive
         el.outerHTML = noiseBtn();
+        return syncNoise();
+      }
+      case 'focus-iso': {
+        p.iso = ((p.iso || 0) + 1) % ISO_PRESETS.length;
+        saveProgress();
+        audioCtx();
+        el.outerHTML = isoBtn();
         return syncNoise();
       }
       case 'focus-pause': {

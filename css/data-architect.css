@@ -872,6 +872,7 @@ button { font: inherit; color: inherit; }
 /* Pomodoro custom lengths */
 .focus-custom { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 10px; }
 .focus-custom input { width: 110px; }
+.focus-sound-note { font-size: 13.5px; color: var(--text-faint); margin-top: 10px; max-width: 52ch; }
 
 /* ---------- Exam switcher (sidebar) ---------- */
 .track-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-ctl); background: var(--surface-2); }
