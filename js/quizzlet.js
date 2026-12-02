@@ -103,6 +103,7 @@
       date: new Date().toISOString(),
     };
     state.progress.attempts.push(attempt);
+    if (window.StudyLedger) StudyLedger.log('ApexAttempts', { track: 'apex', category: categoryName || 'Mixed', mode, percent, correct, total });
 
     if (mode === 'practice' && categoryKey) {
       const prevBest = state.progress.bestByCategory[categoryKey];
@@ -122,7 +123,7 @@
      DATA LOADING (from ../data/apex_quiz.json — the single source of truth)
   --------------------------------------------------- */
   async function loadQuestions() {
-    const res = await fetch('data/apex_quiz.json', { cache: 'no-store' });
+    const res = await fetch('data/apex_quiz.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error(`Failed to load ../data/apex_quiz.json (${res.status})`);
     const data = await res.json();
     if (!Array.isArray(data) || !data.length) throw new Error('data/apex_quiz.json is empty or malformed');
@@ -443,7 +444,7 @@
      LEARN TAB — CHAPTER STUDY GUIDE
   --------------------------------------------------- */
   async function loadChapters() {
-    const res = await fetch('data/chapters.json', { cache: 'no-store' });
+    const res = await fetch('data/chapters.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error(`Failed to load ../data/chapters.json (${res.status})`);
     const data = await res.json();
     if (!Array.isArray(data)) throw new Error('data/chapters.json is malformed');
@@ -1038,6 +1039,7 @@
       const currentState = this.getSrsState(itemId, srsData);
       srsData[itemId] = this.sm2Update(currentState, quality);
       this.saveSrsData(srsData);
+      if (window.StudyLedger) StudyLedger.log('ApexCards', { track: 'apex', card_id: itemId, grade: quality });
       this.logReview(1);
       if (quality === 0) this.sessionGrades.again++;
       else if (quality === 3) this.sessionGrades.hard++;
@@ -1204,7 +1206,7 @@
     /* Init */
     async init() {
       try {
-        const resp = await fetch('data/apex_guide_cards.json', { cache: 'no-store' });
+        const resp = await fetch('data/apex_guide_cards.json', { cache: 'no-cache' });
         this.allCards = await resp.json();
         this.allItems = this.expandCards(this.allCards);
       } catch (err) {
@@ -1325,5 +1327,14 @@
     SRS.updateProfileStreaks();
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  // ApexLearn is hidden until its section opens: load its data then, not with the dashboard
+  let started = false;
+  function startOnce() { if (!started) { started = true; init(); } }
+  function boot() {
+    const host = document.getElementById('apexHost');
+    if (!host || !host.hidden) return startOnce();
+    const mo = new MutationObserver(() => { if (!host.hidden) { mo.disconnect(); startOnce(); } });
+    mo.observe(host, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

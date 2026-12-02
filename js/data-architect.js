@@ -133,7 +133,8 @@
      DATA LOADING (data/<track>_*.json are the single source of truth)
      ========================================================= */
   async function fetchJSON(path) {
-    const res = await fetch(path, { cache: 'no-store' });
+    // 'no-cache' revalidates with the server (304 when unchanged) instead of downloading again
+    const res = await fetch(path, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`${path} (${res.status})`);
     return res.json();
   }
@@ -153,6 +154,21 @@
   }
 
   async function loadAll() {
+    // Start every request at once: one network wait instead of several in a row
+    const settle = (p) => p.then((value) => ({ status: 'fulfilled', value }), (reason) => ({ status: 'rejected', reason }));
+    const mule = T.id === 'mule';
+    const pPlan = mule ? fetchJSON(dataFile('plan')).catch(() => null) : Promise.resolve(null);
+    const pResources = mule ? fetchJSON(dataFile('resources')).catch(() => null) : Promise.resolve(null);
+    const pObjectives = mule ? fetchJSON(dataFile('objectives')).catch(() => null) : Promise.resolve(null);
+    const optional = [
+      ['materials', dataFile('materials'), null],
+      ['notes', dataFile('notes'), []],
+      ['moduleNotes', dataFile('module_notes'), []],
+      ['questions', dataFile('questions'), []],
+      ['flashcards', dataFile('flashcards'), []]
+    ];
+    // Promise.allSettled is missing on older iPads, so settle each fetch by hand
+    const pOptional = Promise.all(optional.map(([, p]) => settle(fetchJSON(p))));
     const [syl, meta] = await Promise.all([fetchJSON(dataFile('syllabus')), fetchJSON(dataFile('syllabus_meta'))]);
     if (!Array.isArray(syl) || !syl.length) throw new Error(`${dataFile('syllabus')} is empty or malformed`);
     state.meta = meta;
@@ -174,21 +190,9 @@
       };
     });
 
-    const optional = [
-      ['materials', dataFile('materials'), null],
-      ['notes', dataFile('notes'), []],
-      ['moduleNotes', dataFile('module_notes'), []],
-      ['questions', dataFile('questions'), []],
-      ['flashcards', dataFile('flashcards'), []]
-    ];
     // Only some tracks have a day plan; a missing file is not a warning
-    state.plan = T.id === 'mule' ? await fetchJSON(dataFile('plan')).catch(() => null) : null;
-    state.resources = T.id === 'mule' ? await fetchJSON(dataFile('resources')).catch(() => null) : null;
-    state.objectives = T.id === 'mule' ? await fetchJSON(dataFile('objectives')).catch(() => null) : null;
-    // Promise.allSettled is missing on older iPads, so settle each fetch by hand
-    const results = await Promise.all(optional.map(([, p]) => fetchJSON(p).then(
-      (value) => ({ status: 'fulfilled', value }),
-      (reason) => ({ status: 'rejected', reason }))));
+    [state.plan, state.resources, state.objectives] = await Promise.all([pPlan, pResources, pObjectives]);
+    const results = await pOptional;
     results.forEach((r, i) => {
       const [key, path, fallback] = optional[i];
       if (r.status === 'fulfilled') state[key] = r.value == null ? fallback : r.value;
@@ -278,8 +282,10 @@
     const today = todayIso();
     // One rating per item per day: re-rating today replaces it
     if (list.length && list[list.length - 1].date === today) list.pop();
+    const before = retention(id);
     list.push({ date: today, rating });
     saveProgress();
+    ledger('TopicRatings', { topic: topicName(id), rating, retention: before == null ? '' : Math.round(before * 100) / 100 });
   }
   const ratingTone = (r) => (r <= 2 ? 'red' : r === 3 ? 'amber' : 'green');
 
@@ -374,6 +380,21 @@
     return `<header class="view-head"><a class="btn btn--ghost btn--sm back" href="#home"><i class="ph ph-arrow-left"></i>Syllabus</a><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</header>`;
   }
   const itemById = (id) => state.syllabus.find((i) => i.id === id);
+
+  /* Study ledger (js/study-ledger.js): a copy of each study action goes to a private
+     Google Sheet when this browser is connected. Does nothing otherwise. */
+  function ledgerContext() {
+    if (!window.StudyLedger) return;
+    const ss = state.plan && state.plan.sets ? setState() : null;
+    const open = ss ? state.plan.sets[ss.cur] : null;
+    StudyLedger.setContext({ track: T.id, round: ss ? ss.round : '', set_id: open ? open.id : ss ? 'test' : '' });
+  }
+  function ledger(tab, fields) {
+    if (!window.StudyLedger || !StudyLedger.enabled()) return;
+    ledgerContext();
+    StudyLedger.log(tab, fields);
+  }
+  const topicName = (id) => (itemById(id) || {}).name || id || '';
   const isStudy = (it) => it.type === 'Module' || it.type === 'Topic';
   const unitOf = (it) => (it.type === 'Topic' ? 'exam topic' : it.type === 'Module' ? 'Trailhead module' : 'document');
   const itemByName = (name) => state.syllabus.find((i) => i.name === name);
@@ -1042,6 +1063,7 @@
     if (ok) s.right++; else s.wrong++;
     s.last = ok;
     saveProgress();
+    ledger('QuizAttempts', { question_id: q.id, topic: q.syllabusItem || '', ok });
     return ok;
   }
 
@@ -1200,8 +1222,9 @@
   function gradeCard(quality) {
     const s = state.cards;
     const card = s.queue[s.idx];
-    state.progress.srs[card.id] = sm2Update(srsOf(card.id), quality);
+    const next = state.progress.srs[card.id] = sm2Update(srsOf(card.id), quality);
     saveProgress();
+    ledger('CardReviews', { card_id: card.id, topic: card.syllabusItem || '', grade: quality, interval: next.interval, next_due: next.dueDate });
     s.graded++;
     if (quality === 0) { s.again++; s.queue.push(card); }
     s.idx++;
@@ -1394,6 +1417,7 @@
   }
   function logFocus(itemId, min) {
     if (min < 1) return;
+    ledger('Sessions', { topic: itemId ? topicName(itemId) : '', minutes: min });
     const p = state.progress;
     if (itemId) p.focus[itemId] = (p.focus[itemId] || 0) + min;
     p.focusLog.push({ date: todayIso(), itemId, min });
@@ -1551,16 +1575,24 @@
     const { act, id, val } = el.dataset;
     const p = state.progress;
     switch (act) {
-      case 'done': toggle('done', id); return render(true);
+      case 'done': {
+        toggle('done', id);
+        const m = /^set:(\d+):([^:]+):([^:]+):(\d+)$/.exec(id);
+        if (m) ledger('TaskTicks', { round: +m[1], set_id: m[2], step: m[3], task_i: +m[4], done: !!p.done[id] });
+        return render(true);
+      }
       case 'reread': bumpReread(id); return render(true);
       case 'noteread': toggle('notesRead', id); return render(true);
       case 'chapter': state.noteDomain = id; return render(true);
-      case 'set-next': { const ss = setState(); ss.cur = Math.min(ss.cur + 1, state.plan.sets.length); saveProgress(); render(true); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
+      case 'set-next': { const ss = setState(); const from = (state.plan.sets[ss.cur] || {}).id || 'test'; ss.cur = Math.min(ss.cur + 1, state.plan.sets.length); saveProgress();
+        ledger('SetMoves', { from_set: from, to_set: (state.plan.sets[ss.cur] || {}).id || 'test' }); render(true); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
       case 'set-loop': {
         const inp = document.getElementById('setScore');
         const v = inp ? parseInt(inp.value, 10) : NaN;
         if (!(v >= 0 && v <= 100)) { if (inp) inp.focus(); return; }
-        const ss = setState(); ss.scores = (ss.scores || []).concat({ round: ss.round, score: v, date: todayIso() }); ss.round++; ss.cur = 0;
+        const ss = setState(); ss.scores = (ss.scores || []).concat({ round: ss.round, score: v, date: todayIso() });
+        ledger('PracticeTests', { score: v, passed: v >= ((state.plan.practiceTest || {}).passScore || 80) });
+        ss.round++; ss.cur = 0;
         saveProgress(); render(true); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return;
       }
       case 'theme': return cycleTheme();
@@ -1587,6 +1619,9 @@
         ex.status = ex.status === val ? null : val;
         ex.updated = todayIso();
         saveProgress();
+        // Set Feynman prompts are saved as "feynman-<set id>": log them against the set, not a topic
+        const fey = /^feynman-(.+)$/.exec(id);
+        ledger('Explains', Object.assign({ topic: fey ? '' : topicName(id), status: ex.status || 'cleared', length: (ex.text || '').length }, fey ? { set_id: fey[1] } : {}));
         return render(true);
       }
       case 'recall-toggle': p.recallMode = !p.recallMode; state.revealed.clear(); saveProgress(); return render(true);
@@ -1597,6 +1632,7 @@
         if (val === 'got') delete p.missed[id];
         else p.missed[id] = { front: el.dataset.front, back: el.dataset.back, source: el.dataset.source };
         saveProgress();
+        ledger('Recall', { point_key: id, topic: el.dataset.source || '', result: val });
         return render(true);
       case 'map-reveal': state.revealed.add(id); return render(true);
       case 'map-recall': p.mapRecall = !p.mapRecall; saveProgress(); return render(true);
@@ -1719,6 +1755,38 @@
       <p>Check that the data/ folder sits next to this page and that it's served over http(s). Opening the file directly (file://) blocks the fetch in most browsers.</p></div>`;
   }
 
+  // One-time copy of progress saved before the sheet existed (?sheet-backfill=1).
+  // Ids are fixed per item, so running it twice adds nothing new.
+  function ledgerBackfill() {
+    if (!window.StudyLedger || !StudyLedger.enabled()) return;
+    const p = state.progress, rows = [], now = new Date().toISOString();
+    const add = (key, row) => rows.push({ key: `${T.id}:${key}`, row: Object.assign({ ts: now, track: T.id }, row) });
+    Object.keys(p.done).forEach((k) => {
+      const m = /^set:(\d+):([^:]+):([^:]+):(\d+)$/.exec(k);
+      if (m && p.done[k]) add(k, { tab: 'TaskTicks', round: +m[1], set_id: m[2], step: m[3], task_i: +m[4], done: true });
+    });
+    Object.keys(p.reviews).forEach((id) => (p.reviews[id] || []).forEach((r, i) => add(`rate:${id}:${i}`, { tab: 'TopicRatings', ts: r.date + 'T12:00:00Z', topic: topicName(id), rating: r.rating, retention: '' })));
+    (p.focusLog || []).forEach((f, i) => add(`focus:${i}:${f.date}`, { tab: 'Sessions', ts: f.date + 'T12:00:00Z', topic: f.itemId ? topicName(f.itemId) : '', minutes: f.min }));
+    const ss = p.sets || {};
+    (ss.scores || []).forEach((x, i) => add(`test:${i}`, { tab: 'PracticeTests', ts: (x.date || todayIso()) + 'T12:00:00Z', round: x.round, score: x.score, passed: x.score >= 80 }));
+    // No dates were saved for quiz answers and cards: one snapshot row each, dated today
+    Object.keys(p.quizStats).forEach((qid) => {
+      const s = p.quizStats[qid], q = qById(qid);
+      const one = (ok, i) => add(`quiz:${qid}:${ok ? 'r' : 'w'}${i}`, { tab: 'QuizAttempts', question_id: qid, topic: q ? q.syllabusItem : '', ok });
+      // Send the latest result last, so the sheet sees it as the current state
+      const order = s.last === false ? [true, false] : [false, true];
+      order.forEach((ok) => { for (let i = 0; i < (ok ? s.right : s.wrong); i++) one(ok, i); });
+    });
+    Object.keys(p.srs).forEach((cid) => {
+      const s = p.srs[cid], c = state.flashcards.find((x) => x.id === cid);
+      add(`card:${cid}`, { tab: 'CardReviews', card_id: cid, topic: c ? c.syllabusItem : '', grade: '', interval: s.interval, next_due: s.dueDate });
+    });
+    Object.keys(p.explain).forEach((id) => { const e = p.explain[id]; if (e && e.status) add(`explain:${id}`, { tab: 'Explains', topic: topicName(id), status: e.status, length: (e.text || '').length }); });
+    Object.keys(p.recall).forEach((k) => add(`recall:${k}`, { tab: 'Recall', point_key: k, topic: '', result: p.recall[k] }));
+    const n = StudyLedger.backfill(rows, T.id);
+    console.info(`[study-ledger] backfill queued ${n} rows for ${T.id}`);
+  }
+
   /* =========================================================
      INIT
      ========================================================= */
@@ -1739,6 +1807,8 @@
     parseRoute();
     try {
       await loadAll();
+      ledgerContext();
+      if (new URLSearchParams(location.search).has('sheet-backfill')) ledgerBackfill();
       render(false);
       renderTimer();
       setInterval(tickTimer, 1000);

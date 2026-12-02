@@ -11,12 +11,13 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
-  <link rel="stylesheet" href="css/data-architect.css">
-  <link rel="stylesheet" href="css/mule-catalog.css">
+  <link rel="stylesheet" href="css/data-architect.css?v=20261202">
+  <link rel="stylesheet" href="css/mule-catalog.css?v=20261202">
   <!-- ApexLearn section (merged from sfquiz.html) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.50.0/dist/tabler-icons.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Cinzel:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="css/quizzlet.css">
+  <!-- ApexLearn styles are only used once its section opens, so they load without blocking the first paint -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.50.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Cinzel:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/quizzlet.css?v=20261202" media="print" onload="this.media='all'">
   <script>
     // Apply a saved theme before first paint to avoid a flash
     // Theme is shared by both exams ('auto' means follow the system)
@@ -437,8 +438,9 @@
   </div>
 
 </div>
-<script src="js/mule-catalog.js"></script>
-<script src="js/data-architect.js"></script>
-<script src="js/quizzlet.js"></script>
+<script src="js/study-ledger.js?v=20261202" defer></script>
+<script src="js/mule-catalog.js?v=20261202" defer></script>
+<script src="js/data-architect.js?v=20261202" defer></script>
+<script src="js/quizzlet.js?v=20261202" defer></script>
 </body>
 </html>
