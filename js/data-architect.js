@@ -63,8 +63,6 @@
     resources: null,   // <prefix>_resources.json: per-topic course, docs, tools and AI prompts (optional)
     objectives: null,  // <prefix>_objectives.json: exam objectives per section, for the card-catalog figure
     catalogSel: -1,    // drawer open in the card-catalog figure (kept across re-renders)
-    sorter: null,      // the card-sorter figure, kept alive across re-renders so its motion isn't cut
-    sorterMove: null   // what the sorter should animate on the next render (set by a grade)
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -109,7 +107,6 @@
       timerPreset: { work: 25, brk: 5 }, // last custom Pomodoro lengths
       ambient: false,   // brown noise during focus blocks
       iso: 0,           // isochronic tones during focus blocks: index into ISO_PRESETS, 0 = off
-      cardsMode: 'game' // flashcards on the MuleSoft track: 'game' (sorting machine) or 'notes' (plain cards)
     };
   }
   function loadProgress() {
@@ -1161,21 +1158,6 @@
     state.progress.srs[card.id] = sm2Update(srsOf(card.id), quality);
     saveProgress();
     s.graded++;
-    if (gameAvailable()) {
-      // Combo: Good/Easy add one, Hard holds, Again resets. Speed never scores.
-      s.combo = quality >= 4 ? (s.combo || 0) + 1 : quality === 3 ? (s.combo || 0) : 0;
-      const days = state.progress.srs[card.id].interval;
-      const name = { 0: 'Again', 3: 'Hard', 4: 'Good', 5: 'Easy' }[quality];
-      if (quality === 0) {
-        state.sorterMove = { to: 'hopper' };
-        s.lastMsg = 'Again · back in the hopper';
-      } else {
-        const bins = sorterBins();
-        const bi = binOf(bins, days);
-        state.sorterMove = { to: 'bin', bin: bi };
-        s.lastMsg = `${name} · back in ${days} day${days === 1 ? '' : 's'}${bins[bi].safe ? ' · exam-safe' : ''}`;
-      }
-    }
     if (quality === 0) { s.again++; s.queue.push(card); }
     s.idx++;
     s.flipped = false;
@@ -1207,7 +1189,7 @@
     const all = deckStats(state.flashcards);
     const missed = missedDeck();
     return `${topbar()}${banner()}
-      <header class="view-head"><h1>Flashcards</h1><p>One deck per ${T.word}, scheduled with spaced repetition. Review what's due every day, even for 10 minutes.</p>${gameAvailable() ? `<div class="mode-row">${modeSwitch()}<span class="mode-row__hint">${gameOn() ? 'Game: each card you grade is filed by the sorting machine.' : 'Notes: plain cards, nothing else on screen.'} Same schedule either way.</span></div>` : ''}</header>
+      <header class="view-head"><h1>Flashcards</h1><p>One deck per ${T.word}, scheduled with spaced repetition. Review what's due every day, even for 10 minutes.</p></header>
       <section class="quiz-modes">
         <button class="card mode" type="button" data-act="cards-start" data-id="all"${all.due + all.fresh ? '' : ' disabled'}><i class="ph ph-shuffle"></i><strong>Review all due</strong><span>${all.total ? `${all.due} due and ${all.fresh} new, interleaved so no two cards in a row come from the same ${T.word}.` : 'No cards yet.'}</span></button>
         <a class="card mode" href="#cards/missed"><i class="ph ph-crosshair"></i><strong>Missed from notes</strong><span>${missed.length ? `${missed.length} ${missed.length === 1 ? 'point' : 'points'} you missed or only partly recalled.` : 'Points you mark Missed or Partly in recall mode land here.'}</span></a>
@@ -1227,8 +1209,7 @@
     }
     const remaining = s.queue.length - s.idx;
     return `${topbar()}
-      <div class="quiz-top"><button class="btn btn--sm" type="button" data-act="cards-exit"><i class="ph ph-x"></i>Exit</button>${modeSwitch()}<span class="mono">${remaining} left</span></div>
-      ${gameOn() ? '<div class="sorter-slot" id="sorterSlot"></div>' : ''}
+      <div class="quiz-top"><button class="btn btn--sm" type="button" data-act="cards-exit"><i class="ph ph-x"></i>Exit</button><span class="mono">${remaining} left</span></div>
       <p class="flash__topic"><span class="chip">${esc(card.syllabusItem || '')}</span></p>
       <button type="button" class="flash${s.flipped ? ' is-flipped' : ''}" data-act="cards-flip" aria-label="${s.flipped ? 'Show question' : 'Show answer'}">
         <span class="flash__face flash__front"><small>Question</small><span>${esc(card.front)}</span><em>Recall it, then tap to flip</em></span>
@@ -1242,69 +1223,6 @@
       </div>
       <p class="panel__hint flash__hint">Tap the card or press Space to flip it. Keys 1 to 4 grade it.</p>`;
   }
-  /* ---------- Game mode: the card-sorter figure (js/mule-catalog.js) ---------- */
-  const gameAvailable = () => T.id === 'mule' && !!window.MuleSorter;
-  const gameOn = () => gameAvailable() && state.progress.cardsMode !== 'notes';
-  function modeSwitch() {
-    if (!gameAvailable()) return '';
-    const on = gameOn();
-    return `<span class="seg mode-switch" role="group" aria-label="Flashcard view (G switches)">
-      <button type="button" class="seg__btn${on ? ' is-on' : ''}" data-act="cards-mode" data-val="game" aria-pressed="${on}"><i class="ph ph-game-controller"></i>Game</button>
-      <button type="button" class="seg__btn${on ? '' : ' is-on'}" data-act="cards-mode" data-val="notes" aria-pressed="${!on}"><i class="ph ph-note"></i>Notes</button></span>`;
-  }
-  // Compartments by days until the card is due again; the last one is past exam day
-  function sorterBins() {
-    const D = Math.max(1, countdown().daysLeft);
-    const b = [{ from: 1, to: 1 }];
-    if (D >= 2) b.push({ from: 2, to: Math.min(6, D) });
-    if (D >= 7) b.push({ from: 7, to: D });
-    b.push({ from: D + 1, to: Infinity, safe: true });
-    return b;
-  }
-  function binOf(bins, days) {
-    for (let i = 0; i < bins.length; i++) if (days <= bins[i].to) return i;
-    return bins.length - 1;
-  }
-  const daysUntil = (iso) => Math.round((parseDate(iso) - todayLocal()) / DAY);
-  function sorterModel(s) {
-    const bins = sorterBins();
-    const cur = s.queue[s.idx];
-    const rest = {};
-    s.queue.slice(s.idx + 1).forEach((c) => { rest[c.id] = true; });
-    const counts = bins.map(() => 0);
-    let fresh = 0;
-    deckFor(s.scope).forEach((c) => {
-      if (rest[c.id] || (cur && c.id === cur.id)) return;
-      if (isNew(c.id)) { fresh++; return; }
-      counts[binOf(bins, daysUntil(srsOf(c.id).dueDate))]++;
-    });
-    const examIso = isoDate(examDate());
-    const total = state.flashcards.length;
-    const safe = state.flashcards.filter((c) => !isNew(c.id) && srsOf(c.id).dueDate > examIso).length;
-    const left = s.queue.length - s.idx;
-    return {
-      bins: bins.map((b, i) => ({ count: counts[i], safe: !!b.safe })),
-      due: Math.max(0, s.queue.length - s.idx - 1), fresh, stand: !!cur, safe, total, combo: s.combo || 0,
-      flag: examDate().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase(),
-      readout: `${s.lastMsg ? s.lastMsg + ' · ' : ''}${left} left · ${safe}/${total} exam-safe`
-    };
-  }
-  function mountSorter() {
-    const slot = document.getElementById('sorterSlot');
-    const move = state.sorterMove;
-    state.sorterMove = null;
-    if (!slot || !state.cards) return;
-    try {
-      if (!state.sorter) state.sorter = window.MuleSorter.create({});
-      slot.appendChild(state.sorter.root);
-      state.sorter.set(sorterModel(state.cards), move);
-    } catch (e) {
-      console.warn('[data-architect] card sorter failed, falling back to notes mode', e);
-      state.sorter = null;
-      slot.remove();
-    }
-  }
-
   // Flip in place: a re-render would replace the card and skip the animation
   function flipCard() {
     const s = state.cards;
@@ -1552,7 +1470,6 @@
     main.classList.toggle('is-entering', !keepScroll);
     main.innerHTML = { home: renderHome, map: renderMap, materials: renderMaterials, notes: renderNotes, quiz: renderQuiz, cards: renderCards }[v]();
     if (v === 'home') mountCatalog();
-    if (v === 'cards') mountSorter(); else state.sorterMove = null;
     document.querySelectorAll('#navLinks a').forEach((a) => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     window.scrollTo(0, keepScroll ? y : 0);
     updateThemeLabel();
@@ -1661,7 +1578,6 @@
       case 'cards-flip': return flipCard();
       case 'cards-grade': gradeCard(Number(val)); return render(true);
       case 'cards-exit': state.cards = null; return render(false);
-      case 'cards-mode': state.progress.cardsMode = val === 'notes' ? 'notes' : 'game'; saveProgress(); return render(true);
       case 'focus-open': return openFocusPicker();
       case 'focus-cancel': return renderTimer();
       case 'focus-start': startFocus(id || null, Number(val), Number(el.dataset.brk) || null); return;
@@ -1737,9 +1653,6 @@
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
     if (recallKey(e)) return;
-    if (state.route.view === 'cards' && (e.key === 'g' || e.key === 'G') && gameAvailable()) {
-      state.progress.cardsMode = gameOn() ? 'notes' : 'game'; saveProgress(); render(true); return;
-    }
     if (state.route.view !== 'cards' || !state.cards) return;
     const s = state.cards;
     if (!s.queue[s.idx]) return;

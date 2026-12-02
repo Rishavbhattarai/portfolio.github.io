@@ -135,7 +135,4 @@
 .mcat-detail__list{margin:0;padding-left:22px;color:var(--text-dim);font-size:14.5px;line-height:1.55}
 .mcat-detail__list li+li{margin-top:4px}
 .mcat-detail .btn{justify-self:start}
-.msort .iso-plate{padding-top:44px;padding-bottom:46px}
-.msort .iso-legend{margin-top:10px}
-.msort .iso-svg{max-width:820px}
 @media (max-width:560px){.mcat .iso-plate{padding:46px 10px 64px}}

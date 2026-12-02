@@ -1030,20 +1030,7 @@ pre.code {
 @media (max-width: 900px) { .core__card:nth-child(6):last-child { grid-column: span 2; } }
 @media (max-width: 640px) { .core__card:nth-child(6):last-child { grid-column: span 1; } }
 
-/* Flashcards: Game / Notes switch and the card-sorter slot (MuleSoft track) */
-.mode-switch .seg__btn { min-height: var(--tap); color: var(--text-dim); }
-.mode-switch .seg__btn.is-on { background: var(--accent-soft); color: var(--accent-text); }
-.mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
-.mode-row__hint { font-size: 14px; color: var(--text-dim); }
-.no-flexgap .mode-row > * + * { margin-left: 14px; }
-.sorter-slot { margin-bottom: 12px; }
-.sorter-slot .iso-plate { padding: 34px 12px 38px; }
-/* Keep the card and the grade buttons on the first screen: the machine gets at most about a third of it */
-.sorter-slot .iso-svg { height: 30vh; max-height: 300px; min-height: 150px; width: 100%; }
-.sorter-slot .iso-legend { display: none; }
 .flash__topic { margin: 0 0 10px; }
 @media (max-width: 640px) {
   .quiz-top { flex-wrap: wrap; }
-  .sorter-slot .iso-plate { padding: 34px 4px 50px; }
-  .sorter-slot .iso-svg { height: auto; min-height: 0; }
 }
