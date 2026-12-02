@@ -11,7 +11,7 @@ The dashboard is `data-architect.html` (live at https://rishavbhattarai.com.np/d
 |---|---|---|
 | `mule_syllabus.json` | 47 exam topics, each with `domain` (exam section) and a docs link | only to add a missing topic, and say so |
 | `mule_syllabus_meta.json` | exam facts and the 12 sections with weights | no |
-| `mule_plan.json` | the day-by-day plan (Nov 26 to Dec 5, 2026) and pre-exam checklist | only when Rishav asks to change the plan |
+| `mule_plan.json` | the ten study sets (topics, exam objectives, tasks, Feynman prompt) and the practice-test loop; no dates | only when Rishav asks to change the plan |
 | `mule_questions.json` | quiz questions | yes |
 | `mule_flashcards.json` | flashcards | yes |
 | `mule_module_notes.json` | notes per topic | yes |

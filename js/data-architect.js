@@ -59,8 +59,7 @@
     quiz: null,        // active quiz session
     cards: null,       // active flashcard session
     progress: null,
-    plan: null,        // <prefix>_plan.json: day-by-day schedule and pre-exam checklist (optional)
-    planDay: null,     // plan day shown on the home page; null means today
+    plan: null,        // <prefix>_plan.json: ten study sets and the practice-test loop (optional)
     resources: null,   // <prefix>_resources.json: per-topic course, docs, tools and AI prompts (optional)
     objectives: null,  // <prefix>_objectives.json: exam objectives per section, for the card-catalog figure
     catalogSel: -1,    // drawer open in the card-catalog figure (kept across re-renders)
@@ -471,7 +470,7 @@
       .sort((a, b) => a.r - b.r);
 
     return `${topbar()}${banner()}${mainTrackBanner()}
-      <header class="view-head enter" style="--i:0"><h1>${state.plan ? esc(T.name) : 'Syllabus'}</h1><p>${T.id === 'mule' ? 'Today\'s plan first, then the exam syllabus: twelve sections and every topic in them. Open a topic to rate your recall, explain it, or start a focus session.' : 'Every module and document on the official trailmix, grouped by exam domain. Open a module to rate your recall, explain it, or start a focus session.'}</p></header>
+      <header class="view-head enter" style="--i:0"><h1>${state.plan ? esc(T.name) : 'Syllabus'}</h1><p>${T.id === 'mule' ? 'Your current study set first, then the exam syllabus: twelve sections and every topic in them. Open a topic to rate your recall, explain it, or start a focus session.' : 'Every module and document on the official trailmix, grouped by exam domain. Open a module to rate your recall, explain it, or start a focus session.'}</p></header>
       ${renderPlan()}
       <section class="bento" aria-label="Overview">
         <article class="panel bento__count enter" style="--i:1">
@@ -556,100 +555,139 @@
   }
 
   /* =========================================================
-     DAY PLAN (data/<prefix>_plan.json): today's blocks, side track, checklist
+     STUDY SETS (data/<prefix>_plan.json): ten sets in order, then a
+     practice test, then the loop starts again. No dates. Unticked tasks
+     from earlier sets show under Left over. Progress: p.sets + p.done.
      ========================================================= */
-  function dayItemNames(dayId) {
-    const d = state.plan && state.plan.days.find((x) => x.id === dayId);
-    return d ? d.items || [] : [];
+  function setState() {
+    const p = state.progress;
+    if (!p.sets || typeof p.sets !== 'object') p.sets = { round: 1, cur: 0, scores: [] };
+    return p.sets;
   }
-  function planTodayIndex() {
-    const days = state.plan.days;
-    const t = todayIso();
-    const i = days.findIndex((d) => d.date === t);
-    if (i >= 0) return i;
-    if (t < days[0].date) return 0;
-    const past = days.filter((d) => d.date < t).length;
-    return Math.min(past, days.length - 1);
+  // Quiz and flashcard scopes "day:<set id>" pick the set's topics
+  function dayItemNames(setId) {
+    const s = state.plan && (state.plan.sets || []).find((x) => x.id === setId);
+    return s ? s.items || [] : [];
   }
-  // Due counts for the other exam, read straight from its saved progress (no data files needed)
-  function otherTrackDue() {
-    try {
-      const o = JSON.parse(localStorage.getItem(OTHER.key) || '{}');
-      const t = todayIso();
-      const cards = Object.values(o.srs || {}).filter((x) => x.dueDate <= t).length;
-      const topics = Object.keys(o.reviews || {}).filter((id) => {
-        const list = o.reviews[id];
-        if (!list || !list.length) return false;
-        const last = list[list.length - 1];
-        return addDaysIso(last.date, REVIEW_GAP[last.rating] || 1) <= t;
-      }).length;
-      return { cards, topics };
-    } catch (e) { return { cards: 0, topics: 0 }; }
+  const setTaskText = (t) => esc(t).replace(/&lt;(\/?)code&gt;/g, '<$1code>');
+  function setTasks(s) {
+    const plan = state.plan;
+    return { learn: s.learn || [], build: s.build || [], ask: plan.ask || [], explain: plan.explain || [] };
   }
-  function sideTrackCard() {
-    const side = state.plan.sideTrack || {};
-    const due = otherTrackDue();
-    const cap = side.cap || 10;
-    return `<article class="panel side-track">
-      <div class="side-track__head"><span class="nav__mark nav__mark--alt"><i class="ph ${OTHER.icon}"></i></span><div><h3>Side track: ${esc(OTHER.name)}</h3><p>${side.minutes || 15} minutes a day. Keep it warm, don't push it.</p></div></div>
-      <p class="side-track__due mono">${due.cards ? `${Math.min(due.cards, cap)} of ${due.cards} due cards` : 'No cards due'}${due.topics ? ` · ${due.topics} topic${due.topics === 1 ? '' : 's'} to re-rate` : ''}</p>
-      <a class="btn btn--sm" href="?track=${OTHER.id}#cards/all"><i class="ph ph-cards"></i>Review ${esc(OTHER.short)}</a>
-    </article>`;
+  function setTaskIds(si) {
+    const ss = setState(), s = state.plan.sets[si], t = setTasks(s), out = [];
+    (state.plan.steps || []).forEach((st) => (t[st.id] || []).forEach((x, ti) => out.push({ key: `set:${ss.round}:${s.id}:${st.id}:${ti}`, text: x })));
+    return out;
+  }
+  function setCount(si) {
+    const ids = setTaskIds(si);
+    return [ids.filter((x) => state.progress.done[x.key]).length, ids.length];
+  }
+  function setTask(key, text) {
+    const on = !!state.progress.done[key];
+    return `<li class="${on ? 'is-done' : ''}">${checkBtn('done', key, on, text.replace(/<[^>]+>/g, ''))}<span>${setTaskText(text)}</span></li>`;
+  }
+  // The set's exam objectives, grouped by section, from <prefix>_objectives.json
+  function setObjectives(s) {
+    const secs = (state.objectives && state.objectives.sections) || [];
+    const groups = [];
+    (s.objectives || []).forEach((ref) => {
+      const [sid, i] = ref.split(':');
+      const sec = secs.find((x) => x.id === sid);
+      if (!sec || !sec.objectives[+i]) return;
+      let g = groups.find((x) => x.sec === sec);
+      if (!g) { g = { sec, items: [] }; groups.push(g); }
+      g.items.push(sec.objectives[+i]);
+    });
+    return groups.map((g) => `<div class="sets-obj__group"><p class="sets-obj__sec">${esc(g.sec.title)}<span class="mono">${g.sec.weight}%</span></p><ul>${g.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
   }
   function renderPlan() {
     const plan = state.plan;
-    if (!plan || !Array.isArray(plan.days) || !plan.days.length) return '';
-    const p = state.progress;
-    const todayIdx = planTodayIndex();
-    const idx = state.planDay === null ? todayIdx : state.planDay;
-    const d = plan.days[idx];
-    const tid = (bi, ti) => `plan:${d.id}:${bi}:${ti}`;
-    let total = 0, done = 0;
-    const blocks = d.blocks.map((b, bi) => `<section class="plan-block">
-        <div class="plan-block__head"><span class="mono">${esc(b.time)}</span><h3>${esc(b.title)}</h3></div>
-        <ul class="plan-tasks">${b.tasks.map((task, ti) => { const id = tid(bi, ti); const on = !!p.done[id]; total++; if (on) done++;
-          return `<li class="${on ? 'is-done' : ''}">${checkBtn('done', id, on, task)}<span>${esc(task)}</span></li>`; }).join('')}</ul>
-      </section>`).join('');
-    const items = (d.items || []).map(itemByName).filter(Boolean);
-    const nQ = state.questions.filter((q) => (d.items || []).includes(q.syllabusItem)).length;
-    const nC = state.flashcards.filter((c) => (d.items || []).includes(c.syllabusItem)).length;
-    const when = d.date === todayIso() ? 'Today' : shortDate(d.date);
-    const strip = plan.days.map((x, i) => {
-      const ids = []; x.blocks.forEach((b, bi) => b.tasks.forEach((t, ti) => ids.push(`plan:${x.id}:${bi}:${ti}`)));
-      const n = ids.filter((k) => p.done[k]).length;
-      const cls = [i === idx ? 'is-on' : '', i === todayIdx ? 'is-today' : '', n === ids.length && ids.length ? 'is-complete' : ''].join(' ');
-      return `<button type="button" class="plan-day ${cls}" data-act="plan-day" data-val="${i}" aria-pressed="${i === idx}" aria-label="Day ${i}, ${esc(x.title)}, ${n} of ${ids.length} done"><span class="mono">D${i}</span><small>${esc(shortDate(x.date))}</small><span class="plan-day__bar" style="--f:${ids.length ? n / ids.length : 0}"></span></button>`;
-    }).join('');
-    const checks = (plan.checklist || []).map((c, i) => { const id = `check:${i}`; const on = !!p.done[id]; return `<li class="${on ? 'is-done' : ''}">${checkBtn('done', id, on, c)}<span>${esc(c)}</span></li>`; }).join('');
-    const nChecks = (plan.checklist || []).filter((c, i) => p.done[`check:${i}`]).length;
-    const allChecked = plan.checklist && nChecks === plan.checklist.length;
-    return `<section class="plan enter" style="--i:1" aria-labelledby="planTitle">
-      <nav class="plan-strip" aria-label="Plan days">${strip}</nav>
-      <div class="plan-grid">
-        <article class="panel plan-today">
+    if (!plan || !Array.isArray(plan.sets) || !plan.sets.length) return '';
+    const ss = setState(), sets = plan.sets, n = sets.length;
+    const cur = Math.min(ss.cur, n);
+
+    const track = sets.map((s, i) => { const [d, t] = setCount(i); return `<span class="${i === cur ? 'is-now' : ''}"><i style="--f:${t ? d / t : 0}"></i></span>`; }).join('')
+      + `<span class="is-test${cur >= n ? ' is-now' : ''}"><i style="--f:0"></i></span>`;
+
+    // Left over: unticked tasks from sets already passed this round
+    const groups = [];
+    for (let si = 0; si < cur; si++) {
+      const left = setTaskIds(si).filter((x) => !state.progress.done[x.key]);
+      if (!left.length) continue;
+      const s = sets[si];
+      const fp = left.some((x) => x.key.endsWith(':explain:0')) && s.feynman ? `<p class="sets-left__prompt">Feynman: ${esc(s.feynman)}</p>` : '';
+      groups.push(`<details class="sets-left__group"${groups.length ? '' : ' open'}><summary><span>Set ${si + 1} · ${esc(s.title)}</span><span class="chip chip--amber">${left.length} left</span><i class="ph ph-caret-down"></i></summary><ul class="plan-tasks">${left.map((x) => setTask(x.key, x.text)).join('')}</ul>${fp}</details>`);
+    }
+    const leftover = groups.length ? `<section class="panel sets-left" aria-label="Left over"><div class="sets-left__head"><i class="ph ph-arrow-bend-down-right"></i>Left over from earlier sets</div>${groups.join('')}</section>` : '';
+
+    const hist = (ss.scores || []).length ? `<div class="sets-test__hist">${ss.scores.map((x) => `<span class="chip ${x.score >= ((plan.practiceTest || {}).passScore || 80) ? 'chip--green' : 'chip--amber'}">Round ${x.round}: ${x.score}%</span>`).join('')}</div>` : '';
+    const pt = plan.practiceTest || {};
+    const test = cur >= n
+      ? `<section class="panel sets-test" aria-labelledby="testTitle">
+          <span class="chip chip--accent">Round ${ss.round} · after Set ${n}</span>
+          <h2 id="testTitle">Practice test</h2>
+          <p>All questions, timed, no notes, one sitting. Then enter your score. Every miss becomes a flashcard before the next round.</p>
+          <div class="panel__row"><button class="btn btn--sm btn--primary" type="button" data-act="quiz-start" data-id="all" data-val="mock"><i class="ph ph-timer"></i>Start the mock exam</button></div>
+          <div class="sets-test__score"><input id="setScore" type="number" min="0" max="100" inputmode="numeric" placeholder="Score" aria-label="Practice test score in percent"><span>%</span>
+            <button class="btn btn--sm" type="button" data-act="set-loop">Save and start Round ${ss.round + 1}<i class="ph ph-arrow-counter-clockwise"></i></button></div>
+          ${hist}
+          <p class="panel__hint">${pt.passCount || 2} practice tests at ${pt.passScore || 80}% or more, the latest one timed, and you're ready to book.</p>
+        </section>`
+      : `<section class="panel sets-test sets-test--locked"><h2><i class="ph ph-lock-simple"></i> Practice test</h2><p>Opens after Set ${n}. Then the loop starts again from Set 1.</p>${hist}</section>`;
+
+    let now = '';
+    if (cur < n) {
+      const s = sets[cur], t = setTasks(s);
+      const [d, total] = setCount(cur);
+      const steps = (plan.steps || []).map((st, i) => `<div class="plan-block"><div class="plan-block__head"><span class="mono">${i + 1}</span><h3>${esc(st.title)}</h3></div>${st.hint ? `<p class="sets-hint">${esc(st.hint)}</p>` : ''}
+        <ul class="plan-tasks">${(t[st.id] || []).map((x, ti) => setTask(`set:${ss.round}:${s.id}:${st.id}:${ti}`, x)).join('')}</ul></div>`).join('');
+      const items = (s.items || []).map(itemByName).filter(Boolean);
+      const nQ = state.questions.filter((q) => (s.items || []).includes(q.syllabusItem)).length;
+      const nC = state.flashcards.filter((c) => (s.items || []).includes(c.syllabusItem)).length;
+      const obj = setObjectives(s);
+      const left = total - d;
+      const next = cur === n - 1 ? 'the practice test' : `Set ${cur + 2}`;
+      now = `<article class="panel plan-today">
           <div class="plan-today__head">
-            <div><span class="chip chip--accent">${when} · Day ${idx}</span><h2 id="planTitle">${esc(d.title)}</h2><p>${esc(d.focus || '')}</p></div>
-            <span class="mono plan-today__count">${done}/${total}</span>
+            <div><span class="chip chip--accent">${d === 0 ? 'Start here' : 'In progress'} · Set ${cur + 1} of ${n}</span><h2 id="planTitle">${esc(s.title)}</h2></div>
+            <span class="mono plan-today__count">${d}/${total}</span>
           </div>
-          ${d.note ? `<p class="plan-note"><i class="ph ph-info"></i>${esc(d.note)}</p>` : ''}
           ${items.length ? `<div class="plan-topics">${items.map((it) => `<button type="button" class="chip chip--link" data-act="open-row" data-id="${it.id}">${esc(it.name)}</button>`).join('')}</div>` : ''}
+          ${obj ? `<details class="sets-obj" open><summary><h3>What the exam asks</h3><span class="chip">${(s.objectives || []).length} objectives</span><i class="ph ph-caret-down"></i></summary>${obj}</details>` : ''}
           <div class="panel__row plan-actions">
-            ${nQ ? `<button class="btn btn--sm btn--primary" type="button" data-act="quiz-start" data-id="day:${d.id}" data-val="practice"><i class="ph ph-list-checks"></i>Quiz today's topics<span class="count">${nQ}</span></button>` : ''}
-            ${nC ? `<button class="btn btn--sm" type="button" data-act="cards-start" data-id="day:${d.id}"><i class="ph ph-cards"></i>Today's flashcards<span class="count">${nC}</span></button>` : ''}
+            ${nQ ? `<button class="btn btn--sm btn--primary" type="button" data-act="quiz-start" data-id="day:${s.id}" data-val="practice"><i class="ph ph-list-checks"></i>Quiz this set<span class="count">${nQ}</span></button>` : ''}
+            ${nC ? `<button class="btn btn--sm" type="button" data-act="cards-start" data-id="day:${s.id}"><i class="ph ph-cards"></i>This set's flashcards<span class="count">${nC}</span></button>` : ''}
             <button class="btn btn--sm" type="button" data-act="focus-start" data-id="" data-val="50" data-brk="10"><i class="ph ph-timer"></i>Focus 50 + 10</button>
           </div>
-          ${blocks}
-          ${d.feynman ? explainBox(`feynman-${d.id}`, d.feynman) : ''}
-        </article>
-        <div class="plan-side">
-          ${sideTrackCard()}
-          <details class="panel plan-routine"><summary><h3>Daily routine</h3><i class="ph ph-caret-down"></i></summary>
-            <dl>${(plan.routine || []).map((r) => `<div><dt class="mono">${esc(r.time)}</dt><dd>${esc(r.what)}</dd></div>`).join('')}</dl></details>
-          <details class="panel plan-check"${idx >= plan.days.length - 2 ? ' open' : ''}><summary><h3>Before you book</h3><span class="chip ${allChecked ? 'chip--green' : ''}">${nChecks}/${(plan.checklist || []).length}</span><i class="ph ph-caret-down"></i></summary>
-            <ul class="plan-tasks">${checks}</ul>
-            <p class="panel__hint">${allChecked ? 'Every item is ticked. Book the exam.' : 'Book the exam only when every item is ticked.'}</p></details>
-        </div>
-      </div>
+          ${steps}
+          ${s.feynman ? explainBox(`feynman-${s.id}`, s.feynman) : ''}
+          <div class="sets-foot">
+            <small>${left ? `${left} task${left === 1 ? '' : 's'} left. Anything unticked moves to Left over.` : 'Every task is done.'}</small>
+            <button class="btn btn--sm${left ? '' : ' btn--primary'}" type="button" data-act="set-next">${left ? 'Move on to' : 'Done, open'} ${next}<i class="ph ph-arrow-right"></i></button>
+          </div>
+        </article>`;
+    }
+
+    const row = (si, kind) => {
+      const s = sets[si], [d, total] = setCount(si);
+      const right = kind === 'done'
+        ? (d === total ? '<span class="chip chip--green"><i class="ph ph-check"></i>Done</span>' : `<span class="chip chip--amber">${total - d} left</span>`)
+        : '<i class="ph ph-lock-simple sets-row__lock"></i>';
+      return `<details class="sets-row sets-row--${kind}"><summary><span class="sets-row__num mono">Set ${si + 1}</span><span class="sets-row__title">${esc(s.title)}<small>${(s.items || []).length} topics · ${(s.objectives || []).length} objectives</small></span>${right}</summary>
+        <div class="sets-row__body"><p class="sets-obj__sec">Topics</p><ul>${(s.items || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><div class="sets-obj">${setObjectives(s)}</div></div></details>`;
+    };
+    const upcoming = sets.map((s, i) => i).filter((i) => i > cur);
+    const done = sets.map((s, i) => i).filter((i) => i < cur);
+
+    return `<section class="plan sets enter" style="--i:1" aria-labelledby="planTitle">
+      <div class="sets-track" aria-hidden="true">${track}</div>
+      <div class="sets-legend"><span>Round ${ss.round}</span><span>${cur >= n ? 'Practice test' : `Set ${cur + 1} of ${n}`}</span></div>
+      ${leftover}
+      ${cur < n ? now : test}
+      ${upcoming.length ? `<p class="sets-label">Coming up</p><section class="panel sets-rows">${upcoming.map((i) => row(i, 'up')).join('')}</section>` : ''}
+      ${cur < n ? test : ''}
+      ${done.length ? `<p class="sets-label">Earlier sets</p><section class="panel sets-rows">${done.map((i) => row(i, 'done')).join('')}</section>` : ''}
     </section>`;
   }
   // On the side track's home page, a pointer back to the main exam
@@ -1151,7 +1189,7 @@
     if (scope) {
       const cards = deckFor(scope);
       const st = deckStats(cards);
-      const title = item ? item.name : scope === 'missed' ? 'Missed from notes' : scope.indexOf('day:') === 0 ? `Plan day ${scope.slice(5)}` : 'All flashcards';
+      const title = item ? item.name : scope === 'missed' ? 'Missed from notes' : scope.indexOf('day:') === 0 ? `Set ${scope.slice(5)}` : 'All flashcards';
       const nextDueIso = cards.filter((c) => !isNew(c.id)).map((c) => srsOf(c.id).dueDate).sort()[0];
       return `${topbar()}${banner()}${backHead(title, item ? `Flashcards for this ${unitOf(item)}. One fact per card.` : '')}
         <div class="card empty">
@@ -1510,7 +1548,14 @@
       case 'reread': bumpReread(id); return render(true);
       case 'noteread': toggle('notesRead', id); return render(true);
       case 'chapter': state.noteDomain = id; return render(true);
-      case 'plan-day': state.planDay = Number(val) === planTodayIndex() ? null : Number(val); return render(true);
+      case 'set-next': { const ss = setState(); ss.cur = Math.min(ss.cur + 1, state.plan.sets.length); saveProgress(); render(true); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
+      case 'set-loop': {
+        const inp = document.getElementById('setScore');
+        const v = inp ? parseInt(inp.value, 10) : NaN;
+        if (!(v >= 0 && v <= 100)) { if (inp) inp.focus(); return; }
+        const ss = setState(); ss.scores = (ss.scores || []).concat({ round: ss.round, score: v, date: todayIso() }); ss.round++; ss.cur = 0;
+        saveProgress(); render(true); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return;
+      }
       case 'theme': return cycleTheme();
       case 'copy': {
         const src = document.getElementById(id);
