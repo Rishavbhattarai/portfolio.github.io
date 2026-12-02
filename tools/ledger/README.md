@@ -86,4 +86,4 @@ Editor-only helpers: `refreshReference()` after publishing new study content,
 | Data file waves on load | 5, one after another | 1, all at once |
 | Bytes per data file on reload | full file (~500 KB total re-downloaded) | ~300 B (304 Not Modified) |
 | ApexLearn data on dashboard load | always fetched | only when ApexLearn opens |
-| Cold first view (live site) | 1.37 s | measure after push |
+| Data downloaded on a reload (live site) | ~500 KB, 27 requests | 83 KB (7 of 10 data files 304), first view ready in under 0.5 s |
