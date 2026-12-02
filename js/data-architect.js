@@ -1085,7 +1085,6 @@
         <button class="card mode" type="button" data-act="quiz-start" data-id="wrong" data-val="practice"${wrong.length ? '' : ' disabled'}><i class="ph ph-arrow-counter-clockwise"></i><strong>Wrong answers</strong><span>${wrong.length ? `${wrong.length} questions you missed last time.` : 'Nothing to redo yet.'}</span></button>
         <button class="card mode" type="button" data-act="quiz-start" data-id="all" data-val="mock"><i class="ph ph-alarm"></i><strong>Mock exam</strong><span>${Math.min(60, all.length)} questions weighted like the real exam, ${minutes} minutes, scored at the end.</span></button>
       </section>
-      ${bySetSection('quiz', (x) => `${quizPool('day:' + x.id).length} questions`)}
       <h2 class="section-title">By ${T.word}</h2>
       <div class="decks">${perItem.map((x) => `<a class="card deck" href="#quiz/${x.i.id}"><span class="deck__name">${esc(x.i.name)}</span><span class="mono">${x.n} questions</span></a>`).join('')}</div>`
       : `<div class="card empty"><div class="empty__icon"><i class="ph ph-list-checks"></i></div><h2>No questions yet</h2><p>As you finish each ${T.unit}, paste its quiz into the ${T.ingest} agent. Questions show up here and on the ${T.word}'s row.</p></div>`}`;
@@ -1242,7 +1241,6 @@
         <a class="card mode" href="#cards/missed"><i class="ph ph-crosshair"></i><strong>Missed from notes</strong><span>${missed.length ? `${missed.length} ${missed.length === 1 ? 'point' : 'points'} you missed or only partly recalled.` : 'Points you mark Missed or Partly in recall mode land here.'}</span></a>
       </section>
       <div class="new-cap"><label for="newPerDay">New cards per session</label><input type="number" id="newPerDay" min="1" max="100" value="${state.progress.newPerDay}"></div>
-      ${bySetSection('cards', (x) => { const st = deckStats(deckFor('day:' + x.id)); return `${st.due} due · ${st.fresh} new`; })}
       ${decks.length ? `<h2 class="section-title">By ${T.word}</h2><div class="decks">${decks.map((x) => { const st = deckStats(x.cards); return `<a class="card deck" href="#cards/${x.i.id}"><span class="deck__name">${esc(x.i.name)}</span><span class="mono">${st.due} due · ${st.fresh} new</span></a>`; }).join('')}</div>`
         : `<div class="card empty"><div class="empty__icon"><i class="ph ph-cards"></i></div><h2>No decks yet</h2><p>As you finish each ${T.unit}, paste its flashcards into the ${T.ingest} agent. Each ${T.word} gets its own deck.</p></div>`}`;
   }
