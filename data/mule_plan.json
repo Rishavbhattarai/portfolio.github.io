@@ -26,7 +26,7 @@
  ],
  "explain": [
   "Answer the set’s Feynman prompt in plain words, no notes.",
-  "Read this set’s exam objectives again. Rate each topic 1–5: under 4 means you can’t do that objective yet."
+  "Read this set’s exam objectives again. Rate each topic 1 to 5: under 4 means you can’t do that objective yet."
  ],
  "practiceTest": {
   "passScore": 80,

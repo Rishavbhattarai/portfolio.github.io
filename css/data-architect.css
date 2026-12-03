@@ -924,6 +924,7 @@ a.pill { text-decoration: none; }
 .plan-tasks code { font-family: var(--mono); font-size: .88em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
 .sets-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .sets-foot small { color: var(--text-faint); font-size: 13.5px; }
+.sets-foot__btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Exam objectives for a set */
 .sets-obj { display: grid; gap: 10px; }
@@ -1001,6 +1002,7 @@ pre.code {
   .sets-row__body { padding: 0 16px 14px; }
   .sets-left { padding: 16px 16px 8px; }
   .sets-foot .btn { width: 100%; }
+  .sets-foot__btns { width: 100%; }
   .bento { grid-template-columns: minmax(0, 1fr); }
   .exam-map__seg { min-width: 0; padding: 8px 0; }
   .exam-map__bar { gap: 2px; }
@@ -1042,3 +1044,22 @@ pre.code {
 @media (max-width: 640px) {
   .quiz-top { flex-wrap: wrap; }
 }
+
+/* Study ledger badge (only on a browser connected to the Google Sheet) */
+.ledger-badge {
+  display: inline-flex; align-items: center; gap: 8px; justify-self: start;
+  margin: 6px 0 0; padding: 5px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-soft);
+}
+.ledger-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ledger-badge--wait { color: var(--amber); background: var(--amber-soft); }
+.ledger-badge--float { position: fixed; z-index: 21; right: 14px; bottom: 92px; bottom: calc(92px + env(safe-area-inset-bottom)); margin: 0; box-shadow: var(--shadow); }
+
+/* Syllabus type case on the Map page */
+.sa-host { margin: 0 0 20px; }
+.sa-host .iso-plate { border-radius: var(--radius, 14px); }
+
+/* Viewed counts on Quiz and Flashcards */
+.view-head__stat { margin-top: 6px; font-size: 13px; color: var(--text-dim); }
+.deck__sub { display: block; font-size: 12px; opacity: .75; }
+.count--done { color: var(--ok); }

@@ -1,0 +1,149 @@
+/* =========================================================
+   Skin for data-architect.html, loaded after data-architect.css.
+   It only overrides tokens and a few surfaces; remove its <link> for the old look.
+
+   Look: dark-first study desk. Cool neutrals in both themes, one accent
+   per exam (MuleSoft teal, Data Architect olive-lime), Space Grotesk for
+   headings, Geist for text, Geist Mono for numbers.
+   Anti-slop pass (design-taste-frontend): no glows, no decorative grid or
+   corner marks, no gradient blobs, accents kept below 80% saturation,
+   section labels in sentence case, one corner-radius rule:
+   panels 14, cards 12, controls 10, chips and the dock fully round.
+   ========================================================= */
+
+:root {
+  --display: 'Space Grotesk', var(--font);
+  --r-panel: 14px;
+  --r-card: 12px;
+  --r-ctl: 10px;
+
+  /* Light: cool off-white, slate ink, deep teal */
+  --bg: #F4F6F8;
+  --surface: #FCFDFD;
+  --surface-2: #EBEEF2;
+  --border: #DDE2E8;
+  --border-strong: #C5CCD5;
+  --text: #0F1419;
+  --text-dim: #45505C;
+  --text-faint: #5E6874;
+  --accent: #11707F;
+  --accent-ink: #F3FBFC;
+  --accent-text: #0C5D6A;
+  --accent-soft: #E0EFF1;
+  --accent-line: #ABD2D8;
+  --shadow: 0 1px 2px rgba(15, 20, 25, .04), 0 10px 28px -18px rgba(15, 20, 25, .16);
+  --dock-bg: rgba(252, 253, 253, .84);
+  --open-bg: rgba(224, 239, 241, .5);
+  --veil: rgba(244, 246, 248, .92);
+}
+:root[data-track="da"] {
+  --accent: #557A1F;
+  --accent-ink: #F7FBEF;
+  --accent-text: #466617;
+  --accent-soft: #EAF1DD;
+  --accent-line: #C3D69F;
+  --open-bg: rgba(234, 241, 221, .5);
+}
+
+/* Dark: near-black slate, desaturated teal / lime */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A0D11;
+    --surface: #10151B;
+    --surface-2: #171D25;
+    --border: #212934;
+    --border-strong: #323C49;
+    --text: #E6EBF0;
+    --text-dim: #A2ADBA;
+    --text-faint: #8794A3;
+    --accent: #5CC2CC;
+    --accent-ink: #061417;
+    --accent-text: #86D4DB;
+    --accent-soft: #0F2A2E;
+    --accent-line: #1E4D53;
+    --ok: #5CC28C; --ok-soft: #102419;
+    --bad: #EE8A84; --bad-soft: #2C1414;
+    --amber: #E2B35E; --amber-soft: #2A200C;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 32px -20px rgba(0, 0, 0, .7);
+    --dock-bg: rgba(16, 21, 27, .84);
+    --dock-edge: rgba(255, 255, 255, .06);
+    --open-bg: rgba(15, 42, 46, .5);
+    --veil: rgba(10, 13, 17, .92);
+  }
+  :root[data-track="da"]:not([data-theme="light"]) {
+    --accent: #A9CB5B;
+    --accent-ink: #11170A;
+    --accent-text: #C1DB86;
+    --accent-soft: #1C2612;
+    --accent-line: #3A4D20;
+    --open-bg: rgba(28, 38, 18, .5);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A0D11;
+  --surface: #10151B;
+  --surface-2: #171D25;
+  --border: #212934;
+  --border-strong: #323C49;
+  --text: #E6EBF0;
+  --text-dim: #A2ADBA;
+  --text-faint: #8794A3;
+  --accent: #5CC2CC;
+  --accent-ink: #061417;
+  --accent-text: #86D4DB;
+  --accent-soft: #0F2A2E;
+  --accent-line: #1E4D53;
+  --ok: #5CC28C; --ok-soft: #102419;
+  --bad: #EE8A84; --bad-soft: #2C1414;
+  --amber: #E2B35E; --amber-soft: #2A200C;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 32px -20px rgba(0, 0, 0, .7);
+  --dock-bg: rgba(16, 21, 27, .84);
+  --dock-edge: rgba(255, 255, 255, .06);
+  --open-bg: rgba(15, 42, 46, .5);
+  --veil: rgba(10, 13, 17, .92);
+}
+:root[data-theme="dark"][data-track="da"] {
+  --accent: #A9CB5B;
+  --accent-ink: #11170A;
+  --accent-text: #C1DB86;
+  --accent-soft: #1C2612;
+  --accent-line: #3A4D20;
+  --open-bg: rgba(28, 38, 18, .5);
+}
+
+/* ---------- Type: hierarchy from weight and colour, not size ---------- */
+h1, h2, h3, .nav__title, .countdown__num, .result__score .mono, .ring__label .mono {
+  font-family: var(--display);
+}
+h1, h2, h3 { letter-spacing: -0.02em; font-weight: 650; }
+.view-head h1 { font-size: clamp(30px, 3.4vw, 40px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 700; }
+.section-title { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+
+/* ---------- Sidebar ---------- */
+.nav__mark { border-radius: 9px; }
+.nav__links a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line); }
+
+/* ---------- Surfaces: inner edge instead of glow ---------- */
+.panel, .card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), var(--shadow); }
+.bento__count { background: var(--accent-soft); border-color: var(--accent-line); }
+
+/* ---------- Interaction: tinted border on hover, a 1px press ---------- */
+.card, .deck, .mode { transition: transform .2s var(--ease), border-color .2s var(--ease); }
+@media (hover: hover) {
+  a.card:hover, .card.mode:not([disabled]):hover { border-color: var(--accent-line); }
+  .btn:hover { border-color: var(--accent-line); }
+}
+.btn--primary { font-weight: 600; }
+.btn:active, a.card:active { transform: translateY(1px); }
+.btn:focus-visible, .nav__links a:focus-visible, .check:focus-visible, summary:focus-visible, .pill:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ---------- Gauges and quiz ---------- */
+.ring__label .mono { font-size: 30px; font-weight: 700; }
+.option.is-picked { box-shadow: inset 0 0 0 1px var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .deck, .mode, .btn { transition: none; }
+  .btn:active, a.card:active { transform: none; }
+}

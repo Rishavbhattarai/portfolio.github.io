@@ -816,7 +816,7 @@ var MCAT = (function () {
       keys: [
         { mark: 'lit', label: 'Cards stand up as you finish the section\'s topics' },
         { mark: 'raised', label: 'One card per exam objective' },
-        { mark: 'dim', label: 'Ruler on top: the whole exam, 0–100%' }
+        { mark: 'dim', label: 'Ruler on top: the whole exam, 0 to 100%' }
       ],
       caption: 'Twelve drawers, one per exam section in exam order. Each drawer pulls out 4 units per 1% of the exam, so a 10% section comes out twice as far as a 5% one; read it off the scale on the drawer wall.',
       body: stage

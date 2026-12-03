@@ -23,7 +23,8 @@ const LOG = {
   Explains: ['topic', 'status', 'length'],
   Recall: ['point_key', 'topic', 'result'],
   ApexAttempts: ['category', 'mode', 'percent', 'correct', 'total'],
-  ApexCards: ['card_id', 'grade']
+  ApexCards: ['card_id', 'grade'],
+  Views: ['kind', 'item_id', 'topic']
 };
 // "Latest" tables: one row per thing, kept up to date by the script so the
 // analysis formulas read small tables instead of the growing logs.

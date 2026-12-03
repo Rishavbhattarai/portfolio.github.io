@@ -101,6 +101,7 @@
       srs: {},          // card id -> SM-2 state
       newPerDay: 20,
       quizStats: {},    // question id -> {right, wrong, last: true|false}
+      seen: { q: {}, c: {} }, // question / card id -> first time it was shown (ms)
       focus: {},        // itemId -> minutes
       focusLog: [],     // [{date, itemId, min}]
       timer: null,      // active focus timer
@@ -112,7 +113,9 @@
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return Object.assign(blankProgress(), raw ? JSON.parse(raw) : {});
+      const p = Object.assign(blankProgress(), raw ? JSON.parse(raw) : {});
+      p.seen = Object.assign({ q: {}, c: {} }, p.seen);
+      return p;
     } catch (e) {
       return blankProgress();
     }
@@ -343,7 +346,9 @@
       // Active recall checks so far: quiz questions answered plus note points graded
       tested: attempted.length + Object.keys(p.recall).length,
       fading: syl.filter((i) => { const r = retention(i.id); return r !== null && r < TARGET_RETENTION; }).length,
-      upcoming: upcomingReviews()
+      upcoming: upcomingReviews(),
+      qView: quizCounts(state.questions),
+      cView: cardCounts(state.flashcards)
     };
     const parts = [m.syllabus, m.core, m.notes].filter((x) => x.d > 0).map((x) => x.n / x.d);
     if (m.recall !== null) parts.push(m.recall / 5);
@@ -507,6 +512,8 @@
             <div><dt>Core reading</dt><dd>${m.core.n}/${m.core.d}</dd></div>
             <div><dt>Avg recall</dt><dd class="${m.recall === null ? 'is-empty' : ''}">${m.recall === null ? 'None yet' : m.recall.toFixed(1) + ' / 5'}</dd></div>
             <div><dt>Quiz accuracy</dt><dd class="${m.quizAcc === null ? 'is-empty' : ''}">${m.quizAcc === null ? 'None yet' : Math.round(m.quizAcc * 100) + '%'}</dd></div>
+            <div><dt>Quiz viewed</dt><dd>${m.qView.seen}/${m.qView.total}</dd></div>
+            <div><dt>Cards viewed</dt><dd>${m.cView.seen}/${m.cView.total}</dd></div>
             <div><dt>Recall checks</dt><dd>${m.tested}</dd></div>
             <div><dt>Fading topics</dt><dd class="${m.fading ? 'is-warn' : ''}">${m.fading}</dd></div>
             <div><dt>Reviews, next 7 days</dt><dd>${m.upcoming}</dd></div>
@@ -661,6 +668,7 @@
           <div class="sets-test__score"><input id="setScore" type="number" min="0" max="100" inputmode="numeric" placeholder="Score" aria-label="Practice test score in percent"><span>%</span>
             <button class="btn btn--sm" type="button" data-act="set-loop">Save and start Round ${ss.round + 1}<i class="ph ph-arrow-counter-clockwise"></i></button></div>
           ${hist}
+          <div class="panel__row"><button class="btn btn--sm btn--ghost" type="button" data-act="set-open" data-val="${n - 1}"><i class="ph ph-arrow-left"></i>Back to Set ${n}</button></div>
           <p class="panel__hint">${pt.passCount || 2} practice tests at ${pt.passScore || 80}% or more, the latest one timed, and you're ready to book.</p>
         </section>`
       : `<section class="panel sets-test sets-test--locked"><h2><i class="ph ph-lock-simple"></i> Practice test</h2><p>Opens after Set ${n}. Then the loop starts again from Set 1.</p>${hist}</section>`;
@@ -695,7 +703,8 @@
           ${s.feynman ? explainBox(`feynman-${s.id}`, s.feynman) : ''}
           <div class="sets-foot">
             <small>${left ? `${left} task${left === 1 ? '' : 's'} left. Anything unticked moves to Left over.` : 'Every task is done.'}</small>
-            <button class="btn btn--sm${left ? '' : ' btn--primary'}" type="button" data-act="set-next">${left ? 'Move on to' : 'Done, open'} ${next}<i class="ph ph-arrow-right"></i></button>
+            <span class="sets-foot__btns">${cur > 0 ? `<button class="btn btn--sm btn--ghost" type="button" data-act="set-open" data-val="${cur - 1}"><i class="ph ph-arrow-left"></i>Back to Set ${cur}</button>` : ''}
+            <button class="btn btn--sm${left ? '' : ' btn--primary'}" type="button" data-act="set-next">${left ? 'Move on to' : 'Done, open'} ${next}<i class="ph ph-arrow-right"></i></button></span>
           </div>
         </article>`;
     }
@@ -706,7 +715,7 @@
         ? (d === total ? '<span class="chip chip--green"><i class="ph ph-check"></i>Done</span>' : `<span class="chip chip--amber">${total - d} left</span>`)
         : '<i class="ph ph-lock-simple sets-row__lock"></i>';
       return `<details class="sets-row sets-row--${kind}"><summary><span class="sets-row__num mono">Set ${si + 1}</span><span class="sets-row__title">${esc(s.title)}<small>${(s.items || []).length} topics · ${(s.objectives || []).length} objectives</small></span>${right}</summary>
-        <div class="sets-row__body"><p class="sets-obj__sec">Topics</p><ul>${(s.items || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><div class="sets-obj">${setObjectives(s)}</div></div></details>`;
+        <div class="sets-row__body"><p class="sets-obj__sec">Topics</p><ul>${(s.items || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><div class="sets-obj">${setObjectives(s)}</div>${kind === 'done' ? `<div class="panel__row"><button class="btn btn--sm" type="button" data-act="set-open" data-val="${si}"><i class="ph ph-arrow-counter-clockwise"></i>Open Set ${si + 1} again</button></div>` : ''}</div></details>`;
     };
     const upcoming = sets.map((s, i) => i).filter((i) => i > cur);
     const done = sets.map((s, i) => i).filter((i) => i < cur);
@@ -751,8 +760,8 @@
         <button type="button" class="item__name" data-act="expand" data-id="${it.id}" aria-expanded="${open}">${esc(it.name)}<i class="ph ph-caret-down"></i></button>
         <div class="item__meta">${chips}</div>${it.note ? `<span class="item__note">${esc(it.note)}</span>` : ''}</div>
       <div class="item__actions">
-        ${isModule || q ? `<a class="btn btn--sm btn--quiz" href="#quiz/${esc(it.id)}" aria-label="Quiz, ${q} questions"><i class="ph ph-list-checks"></i>Quiz<span class="count">${q}</span></a>` : ''}
-        ${isModule || f ? `<a class="btn btn--sm btn--cards" href="#cards/${esc(it.id)}" aria-label="Flashcards, ${f} cards"><i class="ph ph-cards"></i>Flashcards<span class="count">${f}</span></a>` : ''}
+        ${isModule || q ? (() => { const k = quizCounts(quizPool(it.id)); return `<a class="btn btn--sm btn--quiz" href="#quiz/${esc(it.id)}" data-act="quiz-next-left" data-id="${esc(it.id)}" title="${quizLine(k)}" aria-label="Quiz, ${k.left ? `${k.left} of ${k.total} questions left` : 'all answered, review'}"><i class="ph ph-list-checks"></i>Quiz<span class="count${k.left || !k.total ? '' : ' count--done'}">${k.total && !k.left ? '✓' : k.left}</span></a>`; })() : ''}
+        ${isModule || f ? (() => { const k = cardCounts(deckFor(it.id)); return `<a class="btn btn--sm btn--cards" href="#cards/${esc(it.id)}" data-act="cards-next-left" data-id="${esc(it.id)}" title="${cardLine(k)}" aria-label="Flashcards, ${k.left ? `${k.left} of ${k.total} cards left` : 'all learned, review'}"><i class="ph ph-cards"></i>Flashcards<span class="count${k.left || !k.total ? '' : ' count--done'}">${k.total && !k.left ? '✓' : k.left}</span></a>`; })() : ''}
         ${isModule || n ? `<a class="btn btn--sm btn--notes" href="#notes/${esc(it.id)}" aria-label="Notes, ${n} points"><i class="ph ph-notebook"></i>Notes<span class="count">${n}</span></a>` : ''}
         ${openBtn(it.link, it.type === 'Topic' ? 'Docs' : isModule ? 'Trail' : 'Open')}
       </div>
@@ -979,6 +988,7 @@
         <button type="button" class="btn btn--sm${on ? ' btn--primary' : ''}" data-act="map-recall" aria-pressed="${on}"><i class="ph ${on ? 'ph-eye-slash' : 'ph-brain'}"></i>${on ? 'Recreating from memory' : 'Recreate from memory'}</button>
         ${on ? `<span class="chip mono">${shown}/${total} revealed</span><button type="button" class="btn btn--sm" data-act="map-hide"><i class="ph ph-arrow-counter-clockwise"></i>Hide all again</button><span class="kbd-hint">Say each name out loud before you reveal it. Space reveals the next one.</span>` : ''}
       </div>
+      <div id="syllabusAnatomy" class="sa-host" aria-live="off"></div>
       <section class="panel mm"><div class="mm__root"><span class="nav__mark"><i class="ph ${T.icon}"></i></span><span><strong>${esc(state.meta.exam.name)}</strong><small>${state.meta.exam.questions} questions, ${state.meta.exam.minutes} minutes</small></span></div>
         <ul class="mm__domains">${domains}</ul></section>`;
   }
@@ -1091,6 +1101,7 @@
         <div class="card empty">
           <div class="empty__icon"><i class="ph ph-list-checks"></i></div>
           <h2>${pool.length ? `${pool.length} questions` : 'No questions here yet'}</h2>
+          ${pool.length ? `<p class="mono">${quizLine(quizCounts(pool))}</p>` : ''}
           <p>${pool.length ? 'Practice mode: answer, check, read the explanation. Wrong answers go into your review queue.' : `Paste your quiz for this ${T.word} into the ${T.ingest} agent and it appears here.`}</p>
           ${pool.length ? `<button class="btn btn--primary" type="button" data-act="quiz-start" data-id="${item.id}" data-val="practice"><i class="ph ph-play"></i>Start practice</button>` : ''}
         </div>`;
@@ -1101,19 +1112,20 @@
     const perItem = state.syllabus.map((i) => ({ i, n: countFor(all, i.name) })).filter((x) => x.n);
     const minutes = Math.ceil((state.meta.exam.minutes * Math.min(60, all.length)) / state.meta.exam.questions);
     return `${topbar()}${banner()}
-      <header class="view-head"><h1>Quiz</h1><p>Mixing ${T.word}s in one session is harder than drilling one, and it sticks better.</p></header>
+      <header class="view-head"><h1>Quiz</h1><p>Mixing ${T.word}s in one session is harder than drilling one, and it sticks better.</p>${all.length ? `<p class="mono view-head__stat">All questions: ${quizLine(quizCounts(all))}</p>` : ''}</header>
       ${all.length ? `<section class="quiz-modes">
         <button class="card mode" type="button" data-act="quiz-start" data-id="all" data-val="practice"><i class="ph ph-shuffle"></i><strong>Mixed practice</strong><span>All ${all.length} questions, shuffled across ${T.word}s, with instant feedback.</span></button>
         <button class="card mode" type="button" data-act="quiz-start" data-id="wrong" data-val="practice"${wrong.length ? '' : ' disabled'}><i class="ph ph-arrow-counter-clockwise"></i><strong>Wrong answers</strong><span>${wrong.length ? `${wrong.length} questions you missed last time.` : 'Nothing to redo yet.'}</span></button>
         <button class="card mode" type="button" data-act="quiz-start" data-id="all" data-val="mock"><i class="ph ph-alarm"></i><strong>Mock exam</strong><span>${Math.min(60, all.length)} questions weighted like the real exam, ${minutes} minutes, scored at the end.</span></button>
       </section>
       <h2 class="section-title">By ${T.word}</h2>
-      <div class="decks">${perItem.map((x) => `<a class="card deck" href="#quiz/${x.i.id}"><span class="deck__name">${esc(x.i.name)}</span><span class="mono">${x.n} questions</span></a>`).join('')}</div>`
+      <div class="decks">${perItem.map((x) => `<a class="card deck" href="#quiz/${x.i.id}"><span class="deck__name">${esc(x.i.name)}</span><span class="mono">${quizLine(quizCounts(quizPool(x.i.id)))}</span></a>`).join('')}</div>`
       : `<div class="card empty"><div class="empty__icon"><i class="ph ph-list-checks"></i></div><h2>No questions yet</h2><p>As you finish each ${T.unit}, paste its quiz into the ${T.ingest} agent. Questions show up here and on the ${T.word}'s row.</p></div>`}`;
   }
 
   function renderQuestion(z, item) {
     const q = qById(z.ids[z.idx]);
+    markSeen('q', q);
     const picks = z.picks[q.id] || [];
     const checked = z.mode === 'practice' && z.checked[q.id];
     const multi = q.answer.length > 1;
@@ -1195,6 +1207,50 @@
   const srsOf = (id) => state.progress.srs[id] || { interval: 0, repetitions: 0, easeFactor: 2.5, dueDate: todayIso(), lapses: 0 };
   const isNew = (id) => !state.progress.srs[id];
 
+  // Viewed = shown on screen at least once. Answered questions and graded cards
+  // count as viewed too, so progress from before this was tracked still shows.
+  function markSeen(kind, item) {
+    const box = state.progress.seen[kind];
+    if (!item || box[item.id] || String(item.id).indexOf('missed:') === 0) return;
+    box[item.id] = Date.now();
+    saveProgress();
+    ledger('Views', { kind: kind === 'q' ? 'quiz' : 'card', item_id: item.id, topic: item.syllabusItem || '' });
+  }
+  const qSeen = (id) => !!(state.progress.seen.q[id] || state.progress.quizStats[id]);
+  const cSeen = (id) => !!(state.progress.seen.c[id] || state.progress.srs[id]);
+  const qAnswered = (id) => { const x = state.progress.quizStats[id]; return !!(x && x.right + x.wrong > 0); };
+  function quizCounts(qs) {
+    const st = state.progress.quizStats;
+    return { total: qs.length, seen: qs.filter((q) => qSeen(q.id)).length, answered: qs.filter((q) => qAnswered(q.id)).length,
+      right: qs.filter((q) => (st[q.id] || {}).last === true).length, left: qs.filter((q) => !qAnswered(q.id)).length };
+  }
+  function cardCounts(cards) {
+    const today = todayIso();
+    return { total: cards.length, seen: cards.filter((c) => cSeen(c.id)).length, learned: cards.filter((c) => !isNew(c.id)).length,
+      due: cards.filter((c) => !isNew(c.id) && srsOf(c.id).dueDate <= today).length, left: cards.filter((c) => isNew(c.id)).length };
+  }
+  const quizLine = (k) => `${k.seen}/${k.total} viewed, ${k.answered} answered, ${k.right} right`;
+  const cardLine = (k) => `${k.seen}/${k.total} viewed, ${k.learned} learned, ${k.due} due`;
+  // Syllabus row buttons: start straight at the next question or card not done yet
+  function startQuizNext(id) {
+    const pool = quizPool(id);
+    const left = pool.filter((q) => !qAnswered(q.id));
+    const order = left.length ? left : pool.filter((q) => (state.progress.quizStats[q.id] || {}).last === false).concat(interleave(pool.filter((q) => (state.progress.quizStats[q.id] || {}).last !== false)));
+    if (!order.length) return false;
+    state.quiz = { scope: id, mode: 'practice', ids: order.map((q) => q.id), idx: 0, picks: {}, checked: {}, endAt: null, finished: false };
+    return true;
+  }
+  function startCardsNext(id) {
+    const cards = deckFor(id);
+    const today = todayIso();
+    const fresh = cards.filter((c) => isNew(c.id));
+    const due = cards.filter((c) => !isNew(c.id) && srsOf(c.id).dueDate <= today);
+    const queue = fresh.length ? fresh : due.length ? due : shuffle(cards.slice());
+    if (!queue.length) return false;
+    state.cards = { scope: id, queue, idx: 0, flipped: false, graded: 0, again: 0 };
+    return true;
+  }
+
   function missedDeck() {
     return Object.entries(state.progress.missed).map(([key, c]) => ({ id: `missed:${key}`, front: c.front, back: c.back, syllabusItem: c.source, missed: true }));
   }
@@ -1247,6 +1303,7 @@
         <div class="card empty">
           <div class="empty__icon"><i class="ph ph-cards"></i></div>
           <h2>${st.total ? `${st.due} due, ${st.fresh} new` : 'No flashcards here yet'}</h2>
+          ${st.total && scope !== 'missed' ? `<p class="mono">${cardLine(cardCounts(cards))}</p>` : ''}
           <p>${st.total
             ? (st.due + st.fresh ? `Recall the answer before you flip. Then grade yourself honestly: cards you miss come back sooner.` : `All caught up. Next card is due ${nextDueIso ? shortDate(nextDueIso) : 'later'}.`)
             : scope === 'missed' ? 'Points you mark Missed or Partly in recall mode collect here.' : `Paste your flashcards for this ${T.word} into the ${T.ingest} agent and they appear here.`}</p>
@@ -1258,13 +1315,13 @@
     const all = deckStats(state.flashcards);
     const missed = missedDeck();
     return `${topbar()}${banner()}
-      <header class="view-head"><h1>Flashcards</h1><p>One deck per ${T.word}, scheduled with spaced repetition. Review what's due every day, even for 10 minutes.</p></header>
+      <header class="view-head"><h1>Flashcards</h1><p>One deck per ${T.word}, scheduled with spaced repetition. Review what's due every day, even for 10 minutes.</p>${all.total ? `<p class="mono view-head__stat">All cards: ${cardLine(cardCounts(state.flashcards))}</p>` : ''}</header>
       <section class="quiz-modes">
         <button class="card mode" type="button" data-act="cards-start" data-id="all"${all.due + all.fresh ? '' : ' disabled'}><i class="ph ph-shuffle"></i><strong>Review all due</strong><span>${all.total ? `${all.due} due and ${all.fresh} new, interleaved so no two cards in a row come from the same ${T.word}.` : 'No cards yet.'}</span></button>
         <a class="card mode" href="#cards/missed"><i class="ph ph-crosshair"></i><strong>Missed from notes</strong><span>${missed.length ? `${missed.length} ${missed.length === 1 ? 'point' : 'points'} you missed or only partly recalled.` : 'Points you mark Missed or Partly in recall mode land here.'}</span></a>
       </section>
       <div class="new-cap"><label for="newPerDay">New cards per session</label><input type="number" id="newPerDay" min="1" max="100" value="${state.progress.newPerDay}"></div>
-      ${decks.length ? `<h2 class="section-title">By ${T.word}</h2><div class="decks">${decks.map((x) => { const st = deckStats(x.cards); return `<a class="card deck" href="#cards/${x.i.id}"><span class="deck__name">${esc(x.i.name)}</span><span class="mono">${st.due} due · ${st.fresh} new</span></a>`; }).join('')}</div>`
+      ${decks.length ? `<h2 class="section-title">By ${T.word}</h2><div class="decks">${decks.map((x) => { const st = deckStats(x.cards); return `<a class="card deck" href="#cards/${x.i.id}"><span class="deck__name">${esc(x.i.name)}</span><span class="mono">${st.due} due · ${st.fresh} new</span><span class="mono deck__sub">${cardLine(cardCounts(x.cards))}</span></a>`; }).join('')}</div>`
         : `<div class="card empty"><div class="empty__icon"><i class="ph ph-cards"></i></div><h2>No decks yet</h2><p>As you finish each ${T.unit}, paste its flashcards into the ${T.ingest} agent. Each ${T.word} gets its own deck.</p></div>`}`;
   }
 
@@ -1277,6 +1334,7 @@
         <div class="panel__row"><button class="btn btn--primary" type="button" data-act="cards-exit">Done</button></div></div>`;
     }
     const remaining = s.queue.length - s.idx;
+    markSeen('c', card);
     return `${topbar()}
       <div class="quiz-top"><button class="btn btn--sm" type="button" data-act="cards-exit"><i class="ph ph-x"></i>Exit</button><span class="mono">${remaining} left</span></div>
       <p class="flash__topic"><span class="chip">${esc(card.syllabusItem || '')}</span></p>
@@ -1540,9 +1598,46 @@
     main.classList.toggle('is-entering', !keepScroll);
     main.innerHTML = { home: renderHome, map: renderMap, materials: renderMaterials, notes: renderNotes, quiz: renderQuiz, cards: renderCards }[v]();
     if (v === 'home') mountCatalog();
+    if (v === 'map') mountAnatomy();
     document.querySelectorAll('#navLinks a').forEach((a) => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     window.scrollTo(0, keepScroll ? y : 0);
     updateThemeLabel();
+  }
+
+  // Syllabus type case on the Map page (js/syllabus-anatomy.js, built by tools/anatomy):
+  // every section a row, every topic a compartment, a block as tall as how far it has got.
+  // The script loads the first time the Map page opens.
+  function anatomyModel() {
+    const p = state.progress;
+    const touched = (name) => state.questions.some((q) => q.syllabusItem === name && p.quizStats && p.quizStats[q.id])
+      || state.flashcards.some((c) => c.syllabusItem === name && p.srs && p.srs[c.id]);
+    const sections = studyDomains().map((d) => ({
+      name: d.name, weight: d.weight,
+      topics: state.syllabus.filter((i) => i.domain === d.id).map((it) => {
+        const last = lastReview(it.id);
+        const status = p.done[it.id] ? 'done' : last ? 'rated' : touched(it.name) ? 'started' : 'none';
+        const qs = state.questions.filter((q) => q.syllabusItem === it.name);
+        const cs = state.flashcards.filter((c) => c.syllabusItem === it.name);
+        return { id: it.id, name: it.name, status, rating: last ? last.rating : 0,
+          quiz: quizCounts(qs), cards: cardCounts(cs) };
+      }),
+    })).filter((s) => s.topics.length);
+    return { sections };
+  }
+  let anatomyLoading = null;
+  function mountAnatomy() {
+    const host = document.getElementById('syllabusAnatomy');
+    if (!host) return;
+    const draw = () => {
+      if (!window.SyllabusAnatomy || !document.body.contains(host)) return;
+      const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      window.SyllabusAnatomy.mount(host, anatomyModel(), { theme: dark ? 'dark' : 'light', onOpen: (id) => { location.hash = '#notes/' + id; } });
+    };
+    if (window.SyllabusAnatomy) return draw();
+    if (!anatomyLoading) {
+      anatomyLoading = new Promise((ok) => { const s = document.createElement('script'); s.src = 'js/syllabus-anatomy.js?v=20261210'; s.onload = ok; document.head.appendChild(s); });
+    }
+    anatomyLoading.then(draw);
   }
 
   // Sidebar brand shows the current exam, with a switch to the other one
@@ -1586,6 +1681,9 @@
       case 'chapter': state.noteDomain = id; return render(true);
       case 'set-next': { const ss = setState(); const from = (state.plan.sets[ss.cur] || {}).id || 'test'; ss.cur = Math.min(ss.cur + 1, state.plan.sets.length); saveProgress();
         ledger('SetMoves', { from_set: from, to_set: (state.plan.sets[ss.cur] || {}).id || 'test' }); render(true); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
+      case 'set-open': { const ss = setState(); const to = Math.max(0, Math.min(Number(val), state.plan.sets.length - 1)); if (!Number.isFinite(to) || to === ss.cur) return;
+        const from = (state.plan.sets[ss.cur] || {}).id || 'test'; ss.cur = to; saveProgress();
+        ledger('SetMoves', { from_set: from, to_set: state.plan.sets[to].id }); render(true); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return; }
       case 'set-loop': {
         const inp = document.getElementById('setScore');
         const v = inp ? parseInt(inp.value, 10) : NaN;
@@ -1655,6 +1753,8 @@
       }
       case 'quiz-again': { const z = state.quiz; startQuiz(z.scope, z.mode); return render(false); }
       case 'quiz-exit': state.quiz = null; return render(false);
+      case 'quiz-next-left': if (e) e.preventDefault(); if (!startQuizNext(id)) { location.hash = `#quiz/${id}`; return; } state.route.view === 'quiz' && state.route.arg === id ? render(false) : (location.hash = `#quiz/${id}`); return;
+      case 'cards-next-left': if (e) e.preventDefault(); if (!startCardsNext(id)) { location.hash = `#cards/${id}`; return; } state.route.view === 'cards' && state.route.arg === id ? render(false) : (location.hash = `#cards/${id}`); return;
       case 'cards-start': startCards(id, false); (state.route.arg || 'all') === id ? render(false) : (location.hash = `#cards/${id}`); return;
       case 'cards-cram': startCards(id, true); return render(false);
       case 'cards-flip': return flipCard();
